@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestão Apícola — Custos & Produção v4</title>
+<style>
+:root{--bg:#f5f2ea;--card:#fff;--ink:#1e2a1e;--muted:#6b7a6b;--line:#e7e2d6;--honey:#e0a11b;--honey-dark:#b87d0a;--green:#2f6b3a;--red:#c0392b;--input-bg:#fcfbf8;--hover:#faf8f3;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05)}
+body.dark{--bg:#141815;--card:#1e2421;--ink:#e8ede8;--muted:#8a9a8a;--line:#2e3a34;--input-bg:#252d29;--hover:#28332d;--honey:#e0a11b;--honey-dark:#b87d0a;--green:#5aa86a;--red:#e07a6a;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.4)}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;transition:background .2s,color .2s}
+.app{max-width:1280px;margin:0 auto;padding:0 16px 48px}
+header.hero{margin:0 -16px;padding:24px 24px 18px;background:linear-gradient(135deg,#f6c343 0%,#e0a11b 55%,#b87d0a 100%);color:#2a1c00;position:relative;overflow:hidden}
+header.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.25) 0,transparent 40%),radial-gradient(circle at 80% 70%,rgba(255,255,255,.18) 0,transparent 40%);pointer-events:none}
+.hero-inner{max-width:1280px;margin:0 auto;position:relative;z-index:1}
+.badge{display:inline-block;background:rgba(255,255,255,.35);border:1px solid rgba(255,255,255,.5);padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600}
+header.hero h1{margin:8px 0 10px;font-size:clamp(20px,3vw,28px);line-height:1.1;letter-spacing:-.02em}
+.hero-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sync-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:600;background:rgba(255,255,255,.35);border:1px solid rgba(255,255,255,.5);cursor:pointer}
+.sync-pill.ok{background:rgba(47,107,58,.2);border-color:rgba(47,107,58,.4);color:#1a4a2a}
+.sync-pill.err{background:rgba(192,57,43,.2);border-color:rgba(192,57,43,.4);color:#7a2a20}
+.sync-pill.pending{background:rgba(224,161,27,.25);border-color:rgba(224,161,27,.5)}
+nav.tabs{display:flex;gap:2px;background:var(--card);border-bottom:1px solid var(--line);padding:0 8px;overflow-x:auto;position:sticky;top:0;z-index:50;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.tab{border:0;background:transparent;padding:12px 14px;cursor:pointer;font-weight:600;font-size:13px;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;transition:color .15s,border-color .15s;font-family:inherit}
+.tab:hover{color:var(--ink)}.tab.active{color:var(--ink);border-bottom-color:var(--honey)}
+.tab-panel{display:none;padding:20px 0}.tab-panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:8px}
+.card h2 .num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:var(--honey);color:#2a1c00;font-size:11px;font-weight:700}
+.card .hint{margin:0 0 12px;color:var(--muted);font-size:12.5px}
+.card h3{margin:16px 0 8px;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{font-size:11.5px;color:var(--muted);font-weight:500}
+.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px;color:var(--ink);background:var(--input-bg);width:100%;font-family:inherit;outline:none;transition:border-color .15s,box-shadow .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--honey);box-shadow:0 0 0 3px rgba(224,161,27,.18);background:var(--card)}
+.field .suf{font-size:11px;color:var(--muted);margin-top:2px}
+.field.inline{flex-direction:row;align-items:center;gap:8px}.field.inline label{margin:0;flex-shrink:0}
+.form-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,transform .05s;font-family:inherit}
+.btn:hover{background:var(--hover)}.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--honey);border-color:var(--honey-dark);color:#2a1c00}.btn.primary:hover{background:#eab23a}
+.btn.danger{background:#fbecea;border-color:#f0c4bd;color:#c0392b}
+body.dark .btn.danger{background:#3a2420;border-color:#5a342e;color:#e07a6a}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.small{padding:4px 9px;font-size:11.5px;border-radius:7px}
+.btn.icon{padding:3px 6px;font-size:12px;border-radius:6px;background:transparent;border-color:transparent}
+.btn.icon:hover{background:var(--hover)}
+.table-wrap{overflow-x:auto;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;padding:7px 9px;border-bottom:2px solid var(--line);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;white-space:nowrap}
+td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:hover td{background:var(--hover)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.actions{white-space:nowrap;text-align:right}
+td.empty{text-align:center;color:var(--muted);padding:20px;font-style:italic}
+tfoot td{font-weight:700;border-top:2px solid var(--line);background:var(--hover)}
+.filter-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:12.5px}
+.filter-bar label{display:flex;align-items:center;gap:5px;color:var(--muted)}
+.filter-bar select{border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:12px;background:var(--input-bg);font-family:inherit;color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--hover);border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+.kpi .label{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+.kpi .value{display:block;font-size:18px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums}
+.kpi .sub{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.kpi.green .value{color:var(--green)}.kpi.red .value{color:var(--red)}.kpi.warn .value{color:#b87d0a}
+.chart{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.chart-row{display:grid;grid-template-columns:52px 1fr 110px;gap:8px;align-items:center;font-size:12px}
+.chart-year{font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.chart-bars{display:flex;flex-direction:column;gap:2px}
+.chart-bar{height:10px;border-radius:99px;min-width:2px;transition:width .3s;background:linear-gradient(90deg,var(--honey),#f0c343)}
+.chart-bar.prod{background:linear-gradient(90deg,#2f6b3a,#5aa86a)}
+.chart-vals{text-align:right;font-variant-numeric:tabular-nums;line-height:1.3;font-weight:600}
+.alloc-bar{display:grid;grid-template-columns:200px 1fr 120px;gap:8px;align-items:center;font-size:12.5px;margin-bottom:5px}
+.alloc-bar .lbl{font-weight:500;color:var(--ink)}
+.alloc-bar .track{height:9px;background:var(--line);border-radius:99px;overflow:hidden}
+.alloc-bar .fill{height:100%;background:linear-gradient(90deg,var(--honey),#f0c343);border-radius:99px}
+.alloc-bar .fill.varroa{background:linear-gradient(90deg,#c0392b,#e07a6a)}
+.alloc-bar .fill.velutina{background:linear-gradient(90deg,#8e44ad,#b07acc)}
+.alloc-bar .fill.geral{background:linear-gradient(90deg,#6b7a6b,#9aa89a)}
+.alloc-bar .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.alloc-bar .val em{font-style:normal;color:var(--muted);font-weight:500;font-size:11px;margin-left:4px}
+.notice{background:#fff8e6;border:1px solid #f0e0b0;border-radius:9px;padding:9px 12px;font-size:12px;color:#6b5a20;margin-bottom:12px}
+body.dark .notice{background:#2e2610;border-color:#4a3a18;color:#e0d0a0}
+.notice.blue{background:#eef4fb;border-color:#cfe0f0;color:#2a4a6b}
+body.dark .notice.blue{background:#1a2a3a;border-color:#2e4a6a;color:#a0c0e0}
+.notice.green{background:#eef6ee;border-color:#cfe4cf;color:#2a5a3a}
+body.dark .notice.green{background:#1a2e1e;border-color:#2e4a34;color:#a0e0b0}
+.apiary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:8px}
+.apiary-card{background:var(--hover);border:1px solid var(--line);border-radius:12px;padding:14px}
+.apiary-card h4{margin:0 0 4px;font-size:14px;font-weight:700}
+.apiary-card .loc{font-size:12px;color:var(--muted);margin:0 0 8px}
+.apiary-card .notes{font-size:12px;color:var(--muted);margin:6px 0 0}
+.hive-row{display:grid;grid-template-columns:1fr 100px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.hive-row:last-child{border-bottom:0}.hive-row .yr{font-weight:700;font-size:13px}
+.code-block{background:#0d1117;color:#c9d1d9;border-radius:9px;padding:14px;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:11.5px;overflow-x:auto;line-height:1.5;margin:8px 0;max-height:320px;overflow-y:auto;white-space:pre;border:1px solid #30363d}
+details{margin:8px 0}details summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--honey-dark);padding:6px 0}
+@media(max-width:640px){.chart-row{grid-template-columns:38px 1fr 90px;font-size:11px}.alloc-bar{grid-template-columns:1fr auto}.alloc-bar .track{display:none}.kpi .value{font-size:15px}.hive-row{grid-template-columns:1fr auto;gap:6px}.hive-row .yr{grid-column:1/-1}.hive-row input{width:100%}}
+@media print{.no-print{display:none!important}body{background:#fff!important;color:#000!important}.card{box-shadow:none;border:1px solid #ccc;break-inside:avoid;background:#fff!important}nav.tabs{display:none}.tab-panel{display:block!important;padding:0}header.hero{background:#fff;border-bottom:2px solid #000;color:#000}header.hero::after{display:none}}
+.loading{text-align:center;padding:32px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body class="light">
+<div class="app">
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="badge">🐝 Gestão apícola · v4</div>
+    <h1 id="app-title">Caderno de Custos de Produção</h1>
+    <div class="hero-actions no-print">
+      <span id="sync-status" class="sync-pill" title="Sincronização Google Sheets">Sheets: desligado</span>
+      <span id="drive-status" class="sync-pill" title="Sincronização Google Drive">☁️ Drive: desligado</span>
+      <button class="btn ghost" id="theme-toggle" title="Alternar tema">🌙</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs no-print">
+  <button class="tab active" data-tab="dashboard">📊 Painel</button>
+  <button class="tab" data-tab="apiaries">🏞️ Apiários</button>
+  <button class="tab" data-tab="investments">🏗️ Investimentos</button>
+  <button class="tab" data-tab="costs">💸 Custos</button>
+  <button class="tab" data-tab="labor">👷 Mão de Obra</button>
+  <button class="tab" data-tab="sales">🍯 Produção</button>
+  <button class="tab" data-tab="reports">📈 Relatórios</button>
+  <button class="tab" data-tab="settings">⚙️ Definições</button>
+</nav>
+
+<main>
+
+<section id="panel-dashboard" class="tab-panel active"><div id="dash-content"><div class="loading">A carregar…</div></div></section>
+
+<section id="panel-apiaries" class="tab-panel">
+  <div class="card">
+    <h2><span class="num">1</span> Novo apiário</h2>
+    <form id="form-apiary" class="form-grid">
+      <div class="field"><label>Nome *</label><input type="text" id="api-name" required></div>
+      <div class="field"><label>Localização</label><input type="text" id="api-location"></div>
+      <div class="field full"><label>Notas</label><input type="text" id="api-notes"></div>
+      <div class="form-actions full">
+        <button type="submit" class="btn primary" id="api-submit">Adicionar apiário</button>
+        <button type="button" class="btn" id="api-cancel" hidden>Cancelar</button>
+      </div>
+    </form>
+  </div>
+  <div class="card"><h2>Apiários registados</h2><div id="apiary-list"></div></div>
+  <div class="card">
+    <h2><span class="num">2</span> Colmeias e maneio</h2>
+    <form id="form-hives" class="form-grid">
+      <div class="field"><label>Apiário *</label><select id="hive-apiary" required></select></div>
+      <div class="field"><label>Ano *</label><input type="text" inputmode="numeric" id="hive-year" required></div>
+      <div class="field"><label>Nº colmeias *</label><input type="text" inputmode="numeric" id="hive-count" required></div>
+      <div class="field full"><label>Notas de maneio</label><input type="text" id="hive-notes"></div>
+      <div class="form-actions full"><button type="submit" class="btn primary">Registar</button></div>
+    </form>
+    <div id="hive-list" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<section id="panel-investments" class="tab-panel">
+  <div class="card">
+    <h2><span class="num">1</span> Novo investimento</h2>
+    <form id="form-investment" class="form-grid">
+      <div class="field"><label>Data *</label><input type="date" id="inv-date" required></div>
+      <div class="field"><label>Descrição *</label><input type="text" id="inv-desc" required></div>
+      <div class="field"><label>Categoria</label><select id="inv-cat"><option>Equipamento apícola</option><option>Veículo</option><option>Edifício / Terreno</option><option>Colmeias / Enxames</option><option>Máquinas</option><option>Outro</option></select></div>
+      <div class="field"><label>Valor c/ IVA (€) *</label><input type="text" inputmode="decimal" id="inv-amount" required></div>
+      <div class="field"><label>Taxa IVA</label><select id="inv-vat"><option value="0">0%</option><option value="6">6%</option><option value="13">13%</option><option value="23" selected>23%</option></select></div>
+      <div class="field"><label>Vida útil (anos) *</label><input type="text" inputmode="decimal" id="inv-life" required></div>
+      <div class="field"><label>Valor residual (€)</label><input type="text" inputmode="decimal" id="inv-resid" value="0"></div>
+      <div class="field"><label>Apiário</label><select id="inv-apiary"></select></div>
+      <div class="field"><label>Imputação *</label><select id="inv-alloc" required><option value="geral">Manutenção geral</option><option value="mel">Mel</option><option value="polen">Pólen</option><option value="propolis">Própolis</option><option value="cera">Cera</option><option value="geleia">Geleia real</option><option value="nucleos">Núcleos / Enxames</option><option value="rainhas">Rainhas</option><option value="varroa">Controlo de varroa</option><option value="velutina">Controlo de vespa velutina</option><option value="outro">Outro</option></select></div>
+      <div class="field"><label>Fornecedor</label><input type="text" id="inv-supplier"></div>
+      <div class="field full"><label>Notas</label><input type="text" id="inv-notes"></div>
+      <div class="form-actions full">
+        <button type="submit" class="btn primary" id="inv-submit">Adicionar investimento</button>
+        <button type="button" class="btn" id="inv-cancel" hidden>Cancelar</button>
+      </div>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Investimentos registados</h2>
+    <div class="filter-bar no-print">
+      <label>Ano: <select id="filter-inv-year"><option value="">Todos</option></select></label>
+      <label>Apiário: <select id="filter-inv-apiary"><option value="">Todos</option></select></label>
+      <button class="btn small" id="inv-xlsx">⬇️ XLSX</button>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Data</th><th>Descrição</th><th>Apiário</th><th>Imputação</th><th class="num">Valor</th><th class="num">Amort. anual</th><th class="no-print"></th></tr></thead><tbody id="tbody-investments"></tbody></table></div>
+    <div id="inv-total" class="notice blue" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<section id="panel-costs" class="tab-panel">
+  <div class="card">
+    <h2><span class="num">1</span> Novo custo</h2>
+    <form id="form-cost" class="form-grid">
+      <div class="field"><label>Data *</label><input type="date" id="cost-date" required></div>
+      <div class="field"><label>Descrição *</label><input type="text" id="cost-desc" required></div>
+      <div class="field"><label>Categoria</label><select id="cost-cat"><option>Alimentação</option><option>Tratamentos sanitários</option><option>Cera</option><option>Embalagens</option><option>Combustível</option><option>Transporte</option><option>Serviços</option><option>Manutenção</option><option>Outros</option></select></div>
+      <div class="field"><label>Apiário</label><select id="cost-apiary"></select></div>
+      <div class="field"><label>Valor c/ IVA (€) *</label><input type="text" inputmode="decimal" id="cost-amount" required></div>
+      <div class="field"><label>Taxa IVA</label><select id="cost-vat"><option value="0">0%</option><option value="6">6%</option><option value="13">13%</option><option value="23" selected>23%</option></select></div>
+      <div class="field"><label>Imputação *</label><select id="cost-alloc" required><option value="geral">Manutenção geral</option><option value="mel">Mel</option><option value="polen">Pólen</option><option value="propolis">Própolis</option><option value="cera">Cera</option><option value="geleia">Geleia real</option><option value="nucleos">Núcleos / Enxames</option><option value="rainhas">Rainhas</option><option value="varroa">Controlo de varroa</option><option value="velutina">Controlo de vespa velutina</option><option value="outro">Outro</option></select></div>
+      <div class="field"><label>Fornecedor</label><input type="text" id="cost-supplier"></div>
+      <div class="field full"><label>Notas</label><input type="text" id="cost-notes"></div>
+      <div class="form-actions full">
+        <button type="submit" class="btn primary" id="cost-submit">Adicionar custo</button>
+        <button type="button" class="btn" id="cost-cancel" hidden>Cancelar</button>
+      </div>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Custos registados</h2>
+    <div class="filter-bar no-print">
+      <label>Ano: <select id="filter-cost-year"><option value="">Todos</option></select></label>
+      <label>Apiário: <select id="filter-cost-apiary"><option value="">Todos</option></select></label>
+      <button class="btn small" id="cost-xlsx">⬇️ XLSX</button>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Data</th><th>Descrição</th><th>Apiário</th><th>Imputação</th><th class="num">Valor</th><th class="num">Base</th><th class="no-print"></th></tr></thead><tbody id="tbody-costs"></tbody></table></div>
+    <div id="cost-total" class="notice blue" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<section id="panel-labor" class="tab-panel">
+  <div class="card">
+    <h2><span class="num">1</span> Registo de mão de obra</h2>
+    <form id="form-labor" class="form-grid">
+      <div class="field"><label>Data *</label><input type="date" id="lab-date" required></div>
+      <div class="field"><label>Descrição *</label><input type="text" id="lab-desc" required></div>
+      <div class="field"><label>Trabalhador</label><input type="text" id="lab-worker"></div>
+      <div class="field"><label>Apiário</label><select id="lab-apiary"></select></div>
+      <div class="field"><label>Horas *</label><input type="text" inputmode="decimal" id="lab-hours" required></div>
+      <div class="field"><label>Valor/hora (€) *</label><input type="text" inputmode="decimal" id="lab-rate" required></div>
+      <div class="field"><label>Imputação *</label><select id="lab-alloc" required><option value="geral">Manutenção geral</option><option value="mel">Mel</option><option value="polen">Pólen</option><option value="propolis">Própolis</option><option value="cera">Cera</option><option value="geleia">Geleia real</option><option value="nucleos">Núcleos / Enxames</option><option value="rainhas">Rainhas</option><option value="varroa">Controlo de varroa</option><option value="velutina">Controlo de vespa velutina</option><option value="outro">Outro</option></select></div>
+      <div class="field full"><label>Notas</label><input type="text" id="lab-notes"></div>
+      <div class="form-actions full">
+        <button type="submit" class="btn primary" id="lab-submit">Adicionar</button>
+        <button type="button" class="btn" id="lab-cancel" hidden>Cancelar</button>
+      </div>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Mão de obra registada</h2>
+    <div class="filter-bar no-print">
+      <label>Ano: <select id="filter-lab-year"><option value="">Todos</option></select></label>
+      <label>Apiário: <select id="filter-lab-apiary"><option value="">Todos</option></select></label>
+      <button class="btn small" id="lab-xlsx">⬇️ XLSX</button>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Data</th><th>Descrição</th><th>Trabalhador</th><th>Apiário</th><th>Imputação</th><th class="num">Horas</th><th class="num">Custo</th><th class="no-print"></th></tr></thead><tbody id="tbody-labor"></tbody></table></div>
+    <div id="lab-total" class="notice blue" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<section id="panel-sales" class="tab-panel">
+  <div class="card">
+    <h2><span class="num">1</span> Registo de produção</h2>
+    <form id="form-sale" class="form-grid">
+      <div class="field"><label>Data *</label><input type="date" id="sale-date" required></div>
+      <div class="field"><label>Produto *</label><select id="sale-product"><option value="mel">Mel</option><option value="polen">Pólen</option><option value="propolis">Própolis</option><option value="cera">Cera</option><option value="geleia">Geleia real</option><option value="nucleos">Núcleos / Enxames</option><option value="rainhas">Rainhas</option><option value="outro">Outro</option></select></div>
+      <div class="field"><label>Apiário *</label><select id="sale-apiary" required></select></div>
+      <div class="field"><label>Quantidade *</label><input type="text" inputmode="decimal" id="sale-qty" required></div>
+      <div class="field"><label>Unidade</label><select id="sale-unit"><option>kg</option><option>un.</option><option>L</option></select></div>
+      <div class="field full"><label>Notas</label><input type="text" id="sale-notes"></div>
+      <div class="form-actions full">
+        <button type="submit" class="btn primary" id="sale-submit">Adicionar produção</button>
+        <button type="button" class="btn" id="sale-cancel" hidden>Cancelar</button>
+      </div>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Produção registada</h2>
+    <div class="filter-bar no-print">
+      <label>Ano: <select id="filter-sale-year"><option value="">Todos</option></select></label>
+      <label>Apiário: <select id="filter-sale-apiary"><option value="">Todos</option></select></label>
+      <button class="btn small" id="sale-xlsx">⬇️ XLSX</button>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Data</th><th>Produto</th><th>Apiário</th><th class="num">Quantidade</th><th class="no-print"></th></tr></thead><tbody id="tbody-sales"></tbody></table></div>
+    <div id="sale-total" class="notice green" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<section id="panel-reports" class="tab-panel"><div id="reports-content"><div class="loading">A carregar…</div></div></section>
+
+<section id="panel-settings" class="tab-panel">
+  <div class="card">
+    <h2>⚙️ Definições gerais</h2>
+    <div class="form-grid">
+      <div class="field full"><label>Nome da exploração</label><input type="text" id="set-name"></div>
+      <div class="field"><label>Regime de IVA</label><select id="set-regime"><option value="isento">Isento — IVA não dedutível</option><option value="normal">Normal — IVA dedutível</option></select></div>
+      <div class="field"><label>Custo/hora padrão (€)</label><input type="text" inputmode="decimal" id="set-hourly"></div>
+      <div class="field"><label>Ano de início</label><input type="text" inputmode="numeric" id="set-start" placeholder="2018"></div>
+    </div>
+    <div class="form-actions"><button class="btn primary" id="set-save">Guardar definições</button></div>
+  </div>
+
+  <div class="card">
+    <h2>☁️ Google Drive (sincronização entre dispositivos)</h2>
+    <p class="hint">Guarda um ficheiro JSON em <b>My Drive/Apícola/apicola-data.json</b>. Funciona em vários dispositivos com a mesma conta Google.</p>
+    <div class="form-grid">
+      <div class="field full"><label>Client ID OAuth (Google Cloud) *</label><input type="text" id="set-drive-client" placeholder="1234567890-abc.apps.googleusercontent.com"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn primary" id="drive-connect">🔗 Ligar ao Google Drive</button>
+      <button class="btn" id="drive-sync">🔄 Enviar agora</button>
+      <button class="btn" id="drive-download">⬇️ Descarregar do Drive</button>
+      <button class="btn danger" id="drive-disconnect">🔓 Desligar</button>
+    </div>
+    <div id="drive-info" style="margin-top:12px"></div>
+    <details>
+      <summary>📖 Como configurar o Google Cloud (clique para abrir)</summary>
+      <ol style="font-size:12.5px;line-height:1.8;color:var(--muted);padding-left:18px">
+        <li>Vá a <b>console.cloud.google.com</b> → criar projeto "apicola"</li>
+        <li><b>APIs e serviços → Biblioteca</b> → ativar <b>Google Drive API</b></li>
+        <li><b>APIs e serviços → Ecrã de consentimento OAuth</b> → Externo → nome "Apícola" → scope <code>https://www.googleapis.com/auth/drive.file</code> → adicionar o seu email como utilizador de teste</li>
+        <li><b>APIs e serviços → Credenciais → Criar credenciais → ID do cliente OAuth</b> → tipo <b>Aplicação Web</b></li>
+        <li>Em <b>Origens JavaScript autorizadas</b>, adicione o URL onde a app está publicada (ex.: <code>https://SEU-USER.github.io</code>)</li>
+        <li>Copie o <b>Client ID</b> e cole no campo acima</li>
+        <li>Clique <b>Ligar ao Google Drive</b> → escolha a conta → Permitir</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>🔄 Sincronização Google Sheets (opcional)</h2>
+    <div class="form-grid">
+      <div class="field full"><label>URL do Web App (Apps Script)</label><input type="text" id="set-sync-url" placeholder="https://script.google.com/macros/s/.../exec"></div>
+      <div class="field inline"><input type="checkbox" id="set-sync-enabled" style="width:auto"><label for="set-sync-enabled">Ativar</label></div>
+      <div class="field inline"><input type="checkbox" id="set-sync-auto" style="width:auto"><label for="set-sync-auto">Auto (60s)</label></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn primary" id="sync-save">Guardar</button>
+      <button class="btn" id="sync-now">🔄 Enviar</button>
+      <button class="btn" id="sync-test">🔌 Testar</button>
+    </div>
+    <div id="sync-info" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
+    <h2>💾 Dados</h2>
+    <div class="form-actions">
+      <button class="btn" id="data-export">⬇️ Exportar JSON</button>
+      <button class="btn" id="data-import-btn">⬆️ Importar JSON</button>
+      <input type="file" id="data-import-file" accept=".json" hidden>
+      <button class="btn" id="data-xlsx">📊 Exportar XLSX</button>
+      <button class="btn" id="data-example">📋 Dados exemplo</button>
+      <button class="btn danger" id="data-clear">🗑️ Apagar tudo</button>
+    </div>
+    <div id="data-status" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
+    <h2>↩️ Histórico</h2>
+    <div class="form-actions">
+      <button class="btn" id="undo-btn">↩️ Desfazer última</button>
+      <span id="undo-info" style="color:var(--muted);font-size:12.5px"></span>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+(function(){
+'use strict';
+
+var DB_NAME = 'apicola_v3';
+var DB_VERSION = 1;
+var STORES = {
+  apiaries:{keyPath:'id',autoIncrement:false},
+  hiveCounts:{keyPath:'id',autoIncrement:false},
+  investments:{keyPath:'id',autoIncrement:false},
+  costs:{keyPath:'id',autoIncrement:false},
+  labor:{keyPath:'id',autoIncrement:false},
+  sales:{keyPath:'id',autoIncrement:false},
+  settings:{keyPath:'id',autoIncrement:false},
+  syncQueue:{keyPath:'id',autoIncrement:true},
+  history:{keyPath:'id',autoIncrement:true}
+};
+var SYNC_STORES = ['apiaries','hiveCounts','investments','costs','labor','sales'];
+
+var PRODUCTS = [
+  {key:'mel',label:'Mel',unit:'kg'},{key:'polen',label:'Pólen',unit:'kg'},
+  {key:'propolis',label:'Própolis',unit:'kg'},{key:'cera',label:'Cera',unit:'kg'},
+  {key:'geleia',label:'Geleia real',unit:'kg'},{key:'nucleos',label:'Núcleos / Enxames',unit:'un.'},
+  {key:'rainhas',label:'Rainhas',unit:'un.'},{key:'outro',label:'Outro',unit:'un.'}
+];
+var ALLOCATIONS = [
+  {key:'geral',label:'Manutenção geral'},{key:'mel',label:'Mel'},{key:'polen',label:'Pólen'},
+  {key:'propolis',label:'Própolis'},{key:'cera',label:'Cera'},{key:'geleia',label:'Geleia real'},
+  {key:'nucleos',label:'Núcleos / Enxames'},{key:'rainhas',label:'Rainhas'},
+  {key:'varroa',label:'Controlo de varroa'},{key:'velutina',label:'Controlo de vespa velutina'},
+  {key:'outro',label:'Outro'}
+];
+
+function uuid(){ if(typeof crypto!=='undefined'&&crypto.randomUUID) return crypto.randomUUID(); return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;var v=c==='x'?r:(r&0x3|0x8);return v.toString(16);}); }
+function nowISO(){ return new Date().toISOString(); }
+function today(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function parseNum(v){ if(v==null) return 0; var s=String(v).trim().replace(/\s/g,''); if(!s) return 0; if(s.indexOf(',')>=0&&s.indexOf('.')>=0) s=s.replace(/\./g,'').replace(',','.'); else if(s.indexOf(',')>=0) s=s.replace(',','.'); s=s.replace(/[^\d.\-]/g,''); var n=parseFloat(s); return isFinite(n)?n:0; }
+var fmtEUR = new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2});
+var fmtNum = new Intl.NumberFormat('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2});
+function eur(v){ return fmtEUR.format(isFinite(v)?v:0); }
+function n2(v){ return fmtNum.format(isFinite(v)?v:0); }
+function n0(v){ return new Intl.NumberFormat('pt-PT',{maximumFractionDigits:0}).format(isFinite(v)?v:0); }
+function fmtDate(iso){ if(!iso) return ''; var p=String(iso).split('-'); return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso; }
+function yearOf(iso){ return iso?parseInt(String(iso).slice(0,4),10):null; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function val(id){ var el=document.getElementById(id); return el?el.value:''; }
+function num(id){ return parseNum(val(id)); }
+function allocLabel(k){ var a=ALLOCATIONS.find(function(x){return x.key===k;}); return a?a.label:k; }
+function prodLabel(k){ var p=PRODUCTS.find(function(x){return x.key===k;}); return p?p.label:k; }
+function prodUnit(k){ var p=PRODUCTS.find(function(x){return x.key===k;}); return p?p.unit:''; }
+function getRecordAlloc(rec){
+  if(!rec) return 'geral';
+  var a = rec.alloc;
+  if(typeof a === 'string' && a.indexOf(':')>=0){ var parts=a.split(','); var best=null,bestPct=0; parts.forEach(function(p){var kv=p.split(':'); if(kv.length===2){var k=kv[0].trim();var pct=parseNum(kv[1]); if(pct>bestPct){best=k;bestPct=pct;}}}); if(best) a=best; }
+  if(a==='polinizacao') a='rainhas';
+  if(a) return a;
+  if(rec.allocations && rec.allocations.length>0){ var largest=rec.allocations[0]; for(var i=1;i<rec.allocations.length;i++){ if((rec.allocations[i].percent||0)>(largest.percent||0)) largest=rec.allocations[i]; } var k=largest.alloc||'geral'; if(k==='polinizacao') k='rainhas'; return k; }
+  return 'geral';
+}
+function baseCost(amount,vatRate,regime){ var a=parseNum(amount); var r=parseNum(vatRate); if(regime==='normal') return a/(1+r/100); return a; }
+function invAmort(inv,year,regime){
+  if(!inv||!inv.date) return 0;
+  var life=parseNum(inv.usefulLife); if(life<=0) return 0;
+  var base=baseCost(inv.amount,inv.vatRate,regime)-parseNum(inv.residual); if(base<=0) return 0;
+  var parts=String(inv.date).split('-').map(Number); var startAbs=parts[0]*12+(parts[1]-1); var totalMonths=Math.round(life*12);
+  var yearStart=year*12; var yearEnd=year*12+11; var oStart=Math.max(startAbs,yearStart); var oEnd=Math.min(startAbs+totalMonths-1,yearEnd);
+  var months=Math.max(0,oEnd-oStart+1); return (base/totalMonths)*months;
+}
+
+var db=null;
+function openDB(){ return new Promise(function(res,rej){ var req=indexedDB.open(DB_NAME,DB_VERSION); req.onupgradeneeded=function(e){ var d=e.target.result; Object.keys(STORES).forEach(function(n){ if(!d.objectStoreNames.contains(n)) d.createObjectStore(n,STORES[n]); }); }; req.onsuccess=function(e){ db=e.target.result; res(db); }; req.onerror=function(e){ rej(e.target.error); }; }); }
+function dbGetAll(s){ return new Promise(function(res,rej){ var tx=db.transaction(s,'readonly'); var r=tx.objectStore(s).getAll(); r.onsuccess=function(){res(r.result);}; r.onerror=function(){rej(r.error);}; }); }
+function dbPut(s,o){ return new Promise(function(res,rej){ var tx=db.transaction(s,'readwrite'); var r=tx.objectStore(s).put(o); r.onsuccess=function(){res(r.result);}; r.onerror=function(){rej(r.error);}; }); }
+function dbAdd(s,o){ return new Promise(function(res,rej){ var tx=db.transaction(s,'readwrite'); var r=tx.objectStore(s).add(o); r.onsuccess=function(){res(r.result);}; r.onerror=function(){rej(r.error);}; }); }
+function dbDelete(s,id){ return new Promise(function(res,rej){ var tx=db.transaction(s,'readwrite'); var r=tx.objectStore(s).delete(id); r.onsuccess=function(){res();}; r.onerror=function(){rej(r.error);}; }); }
+function dbClear(s){ return new Promise(function(res,rej){ var tx=db.transaction(s,'readwrite'); var r=tx.objectStore(s).clear(); r.onsuccess=function(){res();}; r.onerror=function(){rej(r.error);}; }); }
+
+var state = {
+  apiaries:[], hiveCounts:[], investments:[], costs:[], labor:[], sales:[], syncQueue:[],
+  settings:{id:'app',name:'',regime:'isento',hourlyRate:0,startYear:2018,syncUrl:'',syncEnabled:false,syncAuto:false,lastSyncAt:null,driveClientId:'',driveLastSyncAt:null},
+  auth:{ token:null, expiresAt:0, clientId:'', folderId:null, fileId:null }
+};
+function live(arr){ return arr.filter(function(x){ return !x.deleted; }); }
+
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+async function migrateLegacy(){
+  for(var i=0;i<state.sales.length;i++){ var s=state.sales[i]; if(s.product==='polinizacao'){ s.product='rainhas'; s.updatedAt=nowISO(); await dbPut('sales',s); } }
+  for(var st of ['investments','costs','labor']){ for(var j=0;j<state[st].length;j++){ var r=state[st][j]; if(r.alloc==='polinizacao'){ r.alloc='rainhas'; r.updatedAt=nowISO(); await dbPut(st,r); } } }
+}
+
+async function loadAll(){
+  await openDB();
+  var r = await Promise.all([dbGetAll('apiaries'),dbGetAll('hiveCounts'),dbGetAll('investments'),dbGetAll('costs'),dbGetAll('labor'),dbGetAll('sales'),dbGetAll('settings'),dbGetAll('syncQueue')]);
+  state.apiaries=r[0]; state.hiveCounts=r[1]; state.investments=r[2]; state.costs=r[3]; state.labor=r[4]; state.sales=r[5]; state.syncQueue=r[7];
+  var s=r[6].find(function(x){return x.id==='app';});
+  if(s) state.settings=Object.assign({},state.settings,s);
+  else await dbPut('settings',state.settings);
+  await migrateLegacy();
+  state.auth.clientId = state.settings.driveClientId || lsGet('apicola_drive_client') || '';
+  state.auth.folderId = lsGet('apicola_drive_folder_id') || null;
+  state.auth.fileId = lsGet('apicola_drive_file_id') || null;
+}
+
+/* ===== DRIVE ===== */
+var tokenClient = null;
+function updateDriveStatus(override){
+  var pill = document.getElementById('drive-status');
+  if(!pill) return;
+  if(override){ pill.textContent = override; pill.className = 'sync-pill pending'; return; }
+  if(state.auth.token && Date.now() < state.auth.expiresAt){
+    pill.textContent = '☁️ Drive ligado';
+    pill.className = 'sync-pill ok';
+    pill.title = state.auth.fileId ? 'Ficheiro: '+state.auth.fileId : '';
+  } else {
+    pill.textContent = '☁️ Drive: desligado';
+    pill.className = 'sync-pill';
+  }
+}
+function setDriveInfo(html,cls){ var el=document.getElementById('drive-info'); if(el) el.innerHTML='<div class="notice '+(cls||'')+'">'+html+'</div>'; }
+
+function initAuth(){
+  if(!state.auth.clientId){ setDriveInfo('❌ Client ID em falta. Configure em Google Cloud primeiro.','err'); return false; }
+  if(typeof google==='undefined'||!google.accounts||!google.accounts.oauth2){ setDriveInfo('⏳ Google Identity Services ainda a carregar. Tente novamente em 2s.','blue'); return false; }
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: state.auth.clientId,
+    scope: 'https://www.googleapis.com/auth/drive.file',
+    callback: function(resp){
+      if(resp.error){ console.error('Auth error',resp); setDriveInfo('❌ Erro OAuth: '+resp.error,'err'); return; }
+      state.auth.token = resp.access_token;
+      state.auth.expiresAt = Date.now() + (resp.expires_in*1000);
+      updateDriveStatus();
+    }
+  });
+  return true;
+}
+function ensureToken(){
+  if(state.auth.token && Date.now() < state.auth.expiresAt - 60000) return Promise.resolve(state.auth.token);
+  if(!tokenClient && !initAuth()) return Promise.reject(new Error('Auth não inicializado'));
+  return new Promise(function(res,rej){
+    tokenClient.callback = function(resp){
+      if(resp.error) return rej(new Error(resp.error));
+      state.auth.token = resp.access_token;
+      state.auth.expiresAt = Date.now() + (resp.expires_in*1000);
+      updateDriveStatus();
+      res(resp.access_token);
+    };
+    try{ tokenClient.requestAccessToken({prompt:''}); }catch(e){ rej(e); }
+  });
+}
+async function driveEnsureFolder(name){
+  var token = await ensureToken();
+  var q = "name='"+name+"' and mimeType='application/vnd.google-apps.folder' and trashed=false";
+  var url = 'https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent(q)+'&fields=files(id,name)';
+  var resp = await fetch(url,{headers:{Authorization:'Bearer '+token}});
+  var data = await resp.json();
+  if(data.files && data.files.length) return data.files[0].id;
+  var create = await fetch('https://www.googleapis.com/drive/v3/files',{
+    method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+    body:JSON.stringify({name:name,mimeType:'application/vnd.google-apps.folder'})
+  });
+  var folder = await create.json();
+  return folder.id;
+}
+async function driveFindFile(name,folderId){
+  var token = await ensureToken();
+  var q = "name='"+name+"' and '"+folderId+"' in parents and trashed=false";
+  var url = 'https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent(q)+'&fields=files(id,name)';
+  var resp = await fetch(url,{headers:{Authorization:'Bearer '+token}});
+  var data = await resp.json();
+  return (data.files && data.files.length) ? data.files[0].id : null;
+}
+async function driveUpload(data){
+  var token = await ensureToken();
+  var content = JSON.stringify(data);
+  if(state.auth.fileId){
+    var url = 'https://www.googleapis.com/upload/drive/v3/files/'+state.auth.fileId+'?uploadType=media';
+    await fetch(url,{method:'PATCH',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:content});
+  } else {
+    if(!state.auth.folderId) state.auth.folderId = await driveEnsureFolder('Apícola');
+    var metadata = {name:'apicola-data.json',mimeType:'application/json',parents:[state.auth.folderId]};
+    var boundary = '-------'+Date.now();
+    var body = '--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(metadata)+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+content+'\r\n--'+boundary+'--';
+    var url2 = 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+    var resp = await fetch(url2,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'multipart/related; boundary='+boundary},body:body});
+    var result = await resp.json();
+    state.auth.fileId = result.id;
+    lsSet('apicola_drive_file_id', result.id);
+  }
+  lsSet('apicola_drive_folder_id', state.auth.folderId);
+  state.settings.driveLastSyncAt = nowISO();
+  await dbPut('settings', state.settings);
+}
+async function driveDownload(){
+  var token = await ensureToken();
+  if(!state.auth.fileId) throw new Error('Sem ficheiro no Drive');
+  var url = 'https://www.googleapis.com/drive/v3/files/'+state.auth.fileId+'?alt=media';
+  var resp = await fetch(url,{headers:{Authorization:'Bearer '+token}});
+  if(!resp.ok) throw new Error('HTTP '+resp.status);
+  return await resp.json();
+}
+function mergeLWW(local,remote){
+  var map = new Map();
+  for(var i=0;i<local.length;i++) map.set(local[i].id,local[i]);
+  for(var j=0;j<remote.length;j++){
+    var r = remote[j]; var existing = map.get(r.id);
+    if(!existing){ map.set(r.id,r); }
+    else { var lt=existing.updatedAt||existing.createdAt||0; var rt=r.updatedAt||r.createdAt||0; if(rt>lt) map.set(r.id,r); }
+  }
+  return Array.from(map.values());
+}
+function collectAllData(){
+  return {
+    version:'4.0',
+    lastModified: nowISO(),
+    deviceId: lsGet('apicola_device_id') || uuid(),
+    stores: {
+      apiaries: state.apiaries,
+      hiveCounts: state.hiveCounts,
+      investments: state.investments,
+      costs: state.costs,
+      labor: state.labor,
+      sales: state.sales
+    }
+  };
+}
+async function driveDownloadAndMerge(){
+  var remote = await driveDownload();
+  var mergedCount = 0;
+  for(var i=0;i<SYNC_STORES.length;i++){
+    var store = SYNC_STORES[i];
+    var remoteRecs = (remote.stores && remote.stores[store]) || [];
+    var merged = mergeLWW(state[store]||[], remoteRecs);
+    state[store] = merged;
+    for(var j=0;j<merged.length;j++) await dbPut(store, merged[j]);
+    mergedCount += merged.length;
+  }
+  renderAll();
+  return mergedCount;
+}
+
+/* Debounce upload */
+var driveUploadTimer = null;
+function scheduleDriveUpload(){
+  if(!state.auth.token || !state.auth.fileId) return;
+  if(driveUploadTimer) clearTimeout(driveUploadTimer);
+  driveUploadTimer = setTimeout(async function(){
+    try{
+      updateDriveStatus('⏳ A enviar...');
+      await driveUpload(collectAllData());
+      updateDriveStatus();
+    }catch(e){ console.warn('Drive upload falhou:',e); updateDriveStatus('❌ Erro Drive'); }
+  }, 2000);
+}
+
+/* ===== SHEETS (mantido) ===== */
+async function enqueueSync(store,operation,record){
+  var entry = {store:store,operation:operation,recordId:record.id,record:operation==='put'?record:null,createdAt:nowISO(),status:'pending'};
+  var id = await dbAdd('syncQueue',entry); entry.id=id; state.syncQueue.push(entry); updateSyncStatus();
+}
+async function removeFromQueue(id){ await dbDelete('syncQueue',id); state.syncQueue=state.syncQueue.filter(function(x){return x.id!==id;}); }
+async function clearQueue(){ await dbClear('syncQueue'); state.syncQueue=[]; }
+async function pushToSheets(entry){
+  var url=state.settings.syncUrl; if(!url) throw new Error('URL não configurado');
+  var payload={store:entry.store,operation:entry.operation,recordId:entry.recordId,record:entry.record};
+  var resp=await fetch(url,{method:'POST',mode:'cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)});
+  if(!resp.ok) throw new Error('HTTP '+resp.status);
+  var json=await resp.json(); if(!json.ok) throw new Error(json.error||'Erro'); return true;
+}
+async function processSync(){
+  if(!state.settings.syncEnabled||!state.settings.syncUrl) return;
+  var pending=state.syncQueue.filter(function(x){return x.status==='pending';});
+  if(pending.length===0){ state.settings.lastSyncAt=nowISO(); await dbPut('settings',state.settings); updateSyncStatus(); return; }
+  updateSyncStatus('Syncing...');
+  var ok=0,err=0;
+  for(var i=0;i<pending.length;i++){ try{ await pushToSheets(pending[i]); await removeFromQueue(pending[i].id); ok++; }catch(e){ err++; console.warn('Sync error:',e); } }
+  state.settings.lastSyncAt=nowISO(); await dbPut('settings',state.settings); updateSyncStatus();
+  if(err>0) setSyncInfo('⚠️ '+ok+' enviados, '+err+' com erro.','err');
+  else if(ok>0) setSyncInfo('✅ '+ok+' registos enviados.','ok');
+}
+function updateSyncStatus(override){
+  var pill=document.getElementById('sync-status'); if(!pill) return;
+  if(override){ pill.textContent=override; pill.className='sync-pill pending'; return; }
+  if(!state.settings.syncEnabled||!state.settings.syncUrl){ pill.textContent='Sheets: desligado'; pill.className='sync-pill'; return; }
+  var pending=state.syncQueue.filter(function(x){return x.status==='pending';}).length;
+  if(pending>0){ pill.textContent='⏳ '+pending+' pendente'+(pending>1?'s':''); pill.className='sync-pill pending'; }
+  else { pill.textContent='✓ Sheets sincronizado'; pill.className='sync-pill ok'; }
+}
+function setSyncInfo(html,cls){ var el=document.getElementById('sync-info'); if(el) el.innerHTML='<div class="notice '+(cls||'')+'">'+html+'</div>'; }
+
+/* ===== HISTÓRICO ===== */
+var historyStack = [];
+async function snapshotBeforeMutation(){
+  var snap = {
+    apiaries: JSON.parse(JSON.stringify(state.apiaries)),
+    hiveCounts: JSON.parse(JSON.stringify(state.hiveCounts)),
+    investments: JSON.parse(JSON.stringify(state.investments)),
+    costs: JSON.parse(JSON.stringify(state.costs)),
+    labor: JSON.parse(JSON.stringify(state.labor)),
+    sales: JSON.parse(JSON.stringify(state.sales))
+  };
+  var id = await dbAdd('history',{snapshot:snap,createdAt:nowISO()});
+  historyStack.push({id:id,snapshot:snap});
+  while(historyStack.length>5){ var old=historyStack.shift(); await dbDelete('history',old.id); }
+  updateUndoInfo();
+}
+function updateUndoInfo(){ var el=document.getElementById('undo-info'); if(!el) return; el.textContent = historyStack.length>0 ? historyStack.length+' operação(ões) no histórico' : 'Sem operações'; }
+async function undoLast(){
+  if(historyStack.length===0){ alert('Não há operações para desfazer.'); return; }
+  if(!confirm('Desfazer a última operação?')) return;
+  var last = historyStack.pop();
+  for(var s of ['apiaries','hiveCounts','investments','costs','labor','sales']) await dbClear(s);
+  await dbClear('history');
+  historyStack.forEach(function(h){ dbAdd('history',{snapshot:h.snapshot,createdAt:nowISO()}); });
+  for(var store of ['apiaries','hiveCounts','investments','costs','labor','sales']){ for(var rec of last.snapshot[store]) await dbPut(store,rec); }
+  await dbDelete('history',last.id);
+  await clearQueue();
+  await loadAll();
+  for(var s2 of SYNC_STORES) for(var r2 of state[s2]) await enqueueSync(s2,'put',r2);
+  renderAll(); updateUndoInfo();
+}
+
+/* ===== CÁLCULO ===== */
+function allocateSharedCosts(sharedCosts,productDirectCost,qtyByProduct){
+  var productSharedCost={},productTotalCost={};
+  var totalDirect=PRODUCTS.reduce(function(a,p){return a+(productDirectCost[p.key]||0);},0);
+  if(totalDirect>0){
+    PRODUCTS.forEach(function(p){ var direct=productDirectCost[p.key]||0; var share=sharedCosts*(direct/totalDirect); productSharedCost[p.key]=share; productTotalCost[p.key]=direct+share; });
+  } else {
+    var withQty=PRODUCTS.filter(function(p){return (qtyByProduct[p.key]||0)>0;});
+    if(withQty.length>0){ var per=sharedCosts/withQty.length; withQty.forEach(function(p){ productSharedCost[p.key]=per; productTotalCost[p.key]=per; }); }
+  }
+  var productCostPerUnit={};
+  PRODUCTS.forEach(function(p){ var qty=qtyByProduct[p.key]||0; if(qty>0 && productTotalCost[p.key]!=null) productCostPerUnit[p.key]=productTotalCost[p.key]/qty; });
+  return {sharedCost:productSharedCost,totalCost:productTotalCost,costPerUnit:productCostPerUnit};
+}
+function computeYearTotals(year){
+  var regime=state.settings.regime||'isento';
+  var amortByAlloc={};
+  live(state.investments).forEach(function(inv){ var a=invAmort(inv,year,regime); if(a<=0) return; var alloc=getRecordAlloc(inv); amortByAlloc[alloc]=(amortByAlloc[alloc]||0)+a; });
+  var costsByAlloc={};
+  live(state.costs).forEach(function(c){ if(yearOf(c.date)!==year) return; var base=baseCost(c.amount,c.vatRate,regime); var alloc=getRecordAlloc(c); costsByAlloc[alloc]=(costsByAlloc[alloc]||0)+base; });
+  var laborByAlloc={};
+  live(state.labor).forEach(function(l){ if(yearOf(l.date)!==year) return; var cost=parseNum(l.hours)*parseNum(l.rate); var alloc=getRecordAlloc(l); laborByAlloc[alloc]=(laborByAlloc[alloc]||0)+cost; });
+  var qtyByProduct={};
+  live(state.sales).forEach(function(s){ if(yearOf(s.date)!==year) return; var prod=s.product==='polinizacao'?'rainhas':s.product; qtyByProduct[prod]=(qtyByProduct[prod]||0)+parseNum(s.qty); });
+  var totalByAlloc={};
+  [amortByAlloc,costsByAlloc,laborByAlloc].forEach(function(b){ Object.keys(b).forEach(function(k){ totalByAlloc[k]=(totalByAlloc[k]||0)+b[k]; }); });
+  var productDirectCost={};
+  PRODUCTS.forEach(function(p){ productDirectCost[p.key]=totalByAlloc[p.key]||0; });
+  var overhead=totalByAlloc.geral||0, varroa=totalByAlloc.varroa||0, velutina=totalByAlloc.velutina||0;
+  var sharedCosts=overhead+varroa+velutina;
+  var alloc=allocateSharedCosts(sharedCosts,productDirectCost,qtyByProduct);
+  var totalDirect=PRODUCTS.reduce(function(a,p){return a+(productDirectCost[p.key]||0);},0);
+  var totalCosts=totalDirect+sharedCosts;
+  var totalAmort=Object.keys(amortByAlloc).reduce(function(a,k){return a+amortByAlloc[k];},0);
+  return {year:year,amortization:totalAmort,amortByAlloc:amortByAlloc,costsByAlloc:costsByAlloc,laborByAlloc:laborByAlloc,totalByAlloc:totalByAlloc,overhead:overhead,varroa:varroa,velutina:velutina,sharedCosts:sharedCosts,totalDirect:totalDirect,totalCosts:totalCosts,productDirectCost:productDirectCost,productSharedCost:alloc.sharedCost,productTotalCost:alloc.totalCost,productCostPerUnit:alloc.costPerUnit,qtyByProduct:qtyByProduct,totalQty:Object.keys(qtyByProduct).reduce(function(a,k){return a+qtyByProduct[k];},0)};
+}
+function computeApiaryBreakdown(year){
+  var regime=state.settings.regime||'isento';
+  var apiaries=live(state.apiaries);
+  var hiveByApiary={};
+  live(state.hiveCounts).forEach(function(hc){ if(parseInt(hc.year,10)===year) hiveByApiary[hc.apiaryId]=(hiveByApiary[hc.apiaryId]||0)+parseNum(hc.count); });
+  var totalHives=Object.keys(hiveByApiary).reduce(function(a,k){return a+hiveByApiary[k];},0);
+  var globalPool={};
+  live(state.investments).forEach(function(inv){ if(inv.apiaryId) return; var a=invAmort(inv,year,regime); if(a<=0) return; var al=getRecordAlloc(inv); globalPool[al]=(globalPool[al]||0)+a; });
+  live(state.costs).forEach(function(c){ if(c.apiaryId||yearOf(c.date)!==year) return; var base=baseCost(c.amount,c.vatRate,regime); var al=getRecordAlloc(c); globalPool[al]=(globalPool[al]||0)+base; });
+  live(state.labor).forEach(function(l){ if(l.apiaryId||yearOf(l.date)!==year) return; var cost=parseNum(l.hours)*parseNum(l.rate); var al=getRecordAlloc(l); globalPool[al]=(globalPool[al]||0)+cost; });
+  var globalTotal=Object.keys(globalPool).reduce(function(a,k){return a+globalPool[k];},0);
+  var result=apiaries.map(function(api){
+    var apiId=api.id; var hives=hiveByApiary[apiId]||0;
+    var ownBuckets={};
+    live(state.investments).forEach(function(inv){ if(inv.apiaryId!==apiId) return; var a=invAmort(inv,year,regime); if(a<=0) return; var al=getRecordAlloc(inv); ownBuckets[al]=(ownBuckets[al]||0)+a; });
+    live(state.costs).forEach(function(c){ if(c.apiaryId!==apiId||yearOf(c.date)!==year) return; var base=baseCost(c.amount,c.vatRate,regime); var al=getRecordAlloc(c); ownBuckets[al]=(ownBuckets[al]||0)+base; });
+    live(state.labor).forEach(function(l){ if(l.apiaryId!==apiId||yearOf(l.date)!==year) return; var cost=parseNum(l.hours)*parseNum(l.rate); var al=getRecordAlloc(l); ownBuckets[al]=(ownBuckets[al]||0)+cost; });
+    var ownTotal=Object.keys(ownBuckets).reduce(function(a,k){return a+ownBuckets[k];},0);
+    var hiveShare=totalHives>0?hives/totalHives:0; var globalShare=globalTotal*hiveShare;
+    var combined={};
+    Object.keys(ownBuckets).forEach(function(k){ combined[k]=(combined[k]||0)+ownBuckets[k]; });
+    Object.keys(globalPool).forEach(function(k){ combined[k]=(combined[k]||0)+globalPool[k]*hiveShare; });
+    var qtyByProduct={};
+    live(state.sales).forEach(function(s){ if(s.apiaryId!==apiId||yearOf(s.date)!==year) return; var prod=s.product==='polinizacao'?'rainhas':s.product; qtyByProduct[prod]=(qtyByProduct[prod]||0)+parseNum(s.qty); });
+    var productDirectCost={}; PRODUCTS.forEach(function(p){ productDirectCost[p.key]=combined[p.key]||0; });
+    var overhead=combined.geral||0, varroa=combined.varroa||0, velutina=combined.velutina||0;
+    var sharedCosts=overhead+varroa+velutina;
+    var alloc=allocateSharedCosts(sharedCosts,productDirectCost,qtyByProduct);
+    var totalDirect=PRODUCTS.reduce(function(a,p){return a+(productDirectCost[p.key]||0);},0);
+    var totalCost=totalDirect+sharedCosts;
+    var honeyKg=qtyByProduct.mel||0; var melCost=alloc.costPerUnit.mel||null;
+    var mgmtNotes='';
+    live(state.hiveCounts).forEach(function(hc){ if(hc.apiaryId===apiId && parseInt(hc.year,10)===year && hc.notes) mgmtNotes=hc.notes; });
+    return {apiaryId:apiId,name:api.name,hives:hives,ownTotal:ownTotal,globalShare:globalShare,totalCost:totalCost,totalDirect:totalDirect,sharedCosts:sharedCosts,varroaCost:varroa,velutinaCost:velutina,qtyByProduct:qtyByProduct,productDirectCost:productDirectCost,productTotalCost:alloc.totalCost,productCostPerUnit:alloc.costPerUnit,honeyKg:honeyKg,mgmtNotes:mgmtNotes,costPerHive:hives>0?totalCost/hives:null,honeyPerHive:hives>0?honeyKg/hives:null,varroaPerHive:hives>0?varroa/hives:null,velutinaPerHive:hives>0?velutina/hives:null,costPerKgMel:melCost};
+  });
+  return {year:year,totalHives:totalHives,globalPool:globalPool,globalTotal:globalTotal,apiaries:result};
+}
+function availableYears(){
+  var years=new Set();
+  ['investments','costs','labor','sales','hiveCounts'].forEach(function(store){ state[store].forEach(function(x){ if(!x.deleted && x.date) years.add(yearOf(x.date)); if(!x.deleted && x.year) years.add(parseInt(x.year,10)); }); });
+  if(years.size===0) years.add(new Date().getFullYear());
+  return Array.from(years).sort(function(a,b){return b-a;});
+}
+
+async function saveRecord(store,record,isNew){
+  await snapshotBeforeMutation();
+  record.updatedAt = nowISO();
+  if(isNew){ record.id=uuid(); record.createdAt=nowISO(); record.deleted=false; await dbAdd(store,record); state[store].push(record); }
+  else { await dbPut(store,record); state[store]=state[store].map(function(x){return x.id===record.id?record:x;}); }
+  await enqueueSync(store,'put',record);
+  scheduleDriveUpload();
+}
+async function softDelete(store,id){
+  var rec=state[store].find(function(x){return x.id===id;}); if(!rec) return;
+  await snapshotBeforeMutation();
+  var copy=JSON.parse(JSON.stringify(rec)); copy.deleted=true; copy.updatedAt=nowISO();
+  await dbPut(store,copy); state[store]=state[store].map(function(x){return x.id===id?copy:x;});
+  await enqueueSync(store,'put',copy);
+  scheduleDriveUpload();
+}
+
+/* ===== RENDER ===== */
+function populateAllocDropdowns(){
+  var html = ALLOCATIONS.map(function(a){ return '<option value="'+a.key+'">'+esc(a.label)+'</option>'; }).join('');
+  ['inv-alloc','cost-alloc','lab-alloc'].forEach(function(id){ var sel=document.getElementById(id); if(sel && sel.options.length===0) sel.innerHTML=html; });
+}
+function renderApiaries(){
+  var list=live(state.apiaries).sort(function(a,b){return (a.name||'').localeCompare(b.name||'');});
+  var html='';
+  if(list.length===0) html='<div class="notice">Sem apiários.</div>';
+  else {
+    html='<div class="apiary-grid">'+list.map(function(a){
+      var hc=live(state.hiveCounts).filter(function(h){return h.apiaryId===a.id;});
+      var hcHtml=hc.sort(function(x,y){return parseInt(y.year)-parseInt(x.year);}).map(function(h){
+        return '<div class="hive-row"><span class="yr">'+esc(h.year)+'</span><input type="text" inputmode="numeric" value="'+esc(h.count)+'" onchange="updateHiveCount(\''+h.id+'\',this.value)"><input type="text" value="'+esc(h.notes||'')+'" placeholder="Notas" onchange="updateHiveNotes(\''+h.id+'\',this.value)"><button class="btn icon no-print" onclick="delHiveCount(\''+h.id+'\')">🗑️</button></div>';
+      }).join('');
+      return '<div class="apiary-card"><div style="display:flex;justify-content:space-between;align-items:start"><div><h4>'+esc(a.name)+'</h4>'+(a.location?'<p class="loc">📍 '+esc(a.location)+'</p>':'')+'</div><div><button class="btn icon no-print" onclick="editApiary(\''+a.id+'\')">✏️</button><button class="btn icon no-print" onclick="delApiary(\''+a.id+'\')">🗑️</button></div></div>'+(a.notes?'<p class="notes">'+esc(a.notes)+'</p>':'')+(hcHtml?'<div style="margin-top:8px;font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em">Colmeias por ano</div>'+hcHtml:'<p class="notes" style="margin-top:8px">Sem registos.</p>')+'</div>';
+    }).join('')+'</div>';
+  }
+  document.getElementById('apiary-list').innerHTML=html;
+  refreshApiaryDropdowns(); renderHiveList();
+}
+function renderHiveList(){
+  var list=live(state.hiveCounts).sort(function(a,b){return parseInt(b.year)-parseInt(a.year);});
+  if(list.length===0){ document.getElementById('hive-list').innerHTML='<p class="hint">Sem registos.</p>'; return; }
+  var html='<div class="table-wrap"><table><thead><tr><th>Apiário</th><th>Ano</th><th class="num">Colmeias</th><th>Notas</th><th class="no-print"></th></tr></thead><tbody>';
+  list.forEach(function(h){ var api=state.apiaries.find(function(a){return a.id===h.apiaryId;}); html+='<tr><td>'+esc(api?api.name:'—')+'</td><td>'+esc(h.year)+'</td><td class="num">'+n0(h.count)+'</td><td>'+esc(h.notes||'—')+'</td><td class="actions no-print"><button class="btn icon" onclick="delHiveCount(\''+h.id+'\')">🗑️</button></td></tr>'; });
+  html+='</tbody></table></div>'; document.getElementById('hive-list').innerHTML=html;
+}
+function refreshApiaryDropdowns(){
+  var apiaries=live(state.apiaries).sort(function(a,b){return (a.name||'').localeCompare(b.name||'');});
+  var opts='<option value="">— Geral (sem apiário) —</option>'+apiaries.map(function(a){return '<option value="'+a.id+'">'+esc(a.name)+'</option>';}).join('');
+  ['inv-apiary','cost-apiary','lab-apiary'].forEach(function(id){ var sel=document.getElementById(id); if(sel){ var cur=sel.value; sel.innerHTML=opts; sel.value=cur; } });
+  var saleSel=document.getElementById('sale-apiary'); if(saleSel){ var saleOpts=apiaries.length>0?apiaries.map(function(a){return '<option value="'+a.id+'">'+esc(a.name)+'</option>';}).join(''):'<option value="">(Crie um apiário primeiro)</option>'; var c=saleSel.value; saleSel.innerHTML=saleOpts; saleSel.value=c; }
+  var hiveSel=document.getElementById('hive-apiary'); if(hiveSel){ var hOpts=apiaries.length>0?apiaries.map(function(a){return '<option value="'+a.id+'">'+esc(a.name)+'</option>';}).join(''):'<option value="">(Crie um apiário primeiro)</option>'; var c2=hiveSel.value; hiveSel.innerHTML=hOpts; hiveSel.value=c2; }
+  ['filter-inv-apiary','filter-cost-apiary','filter-lab-apiary','filter-sale-apiary'].forEach(function(id){ var sel=document.getElementById(id); if(!sel) return; var cur=sel.value; sel.innerHTML='<option value="">Todos</option>'+apiaries.map(function(a){return '<option value="'+a.id+'">'+esc(a.name)+'</option>';}).join('')+'<option value="__none__">Geral (sem apiário)</option>'; sel.value=cur; });
+}
+function renderInvestments(){
+  var regime=state.settings.regime||'isento';
+  var fy=val('filter-inv-year'),fa=val('filter-inv-apiary');
+  var list=live(state.investments).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+  if(fy) list=list.filter(function(x){return yearOf(x.date)===parseInt(fy,10);});
+  if(fa==='__none__') list=list.filter(function(x){return !x.apiaryId;});
+  else if(fa) list=list.filter(function(x){return x.apiaryId===fa;});
+  var rows=list.map(function(inv){
+    var base=baseCost(inv.amount,inv.vatRate,regime); var life=parseNum(inv.usefulLife); var ann=life>0?(base-parseNum(inv.residual))/life:0;
+    var api=inv.apiaryId?state.apiaries.find(function(a){return a.id===inv.apiaryId;}):null; var alloc=getRecordAlloc(inv);
+    return '<tr><td>'+fmtDate(inv.date)+'</td><td>'+esc(inv.description)+'</td><td>'+esc(api?api.name:'Geral')+'</td><td>'+esc(allocLabel(alloc))+'</td><td class="num">'+eur(inv.amount)+'</td><td class="num">'+eur(ann)+'</td><td class="actions no-print"><button class="btn icon" onclick="editInvestment(\''+inv.id+'\')">✏️</button><button class="btn icon" onclick="delInvestment(\''+inv.id+'\')">🗑️</button></td></tr>';
+  }).join('');
+  document.getElementById('tbody-investments').innerHTML=rows||'<tr><td colspan="7" class="empty">Sem investimentos.</td></tr>';
+  var totalAmt=list.reduce(function(a,i){return a+parseNum(i.amount);},0);
+  var totalAnn=list.reduce(function(a,i){ var l=parseNum(i.usefulLife); return a+(l>0?(baseCost(i.amount,i.vatRate,regime)-parseNum(i.residual))/l:0); },0);
+  document.getElementById('inv-total').innerHTML='<strong>'+list.length+' investimento(s)</strong> — Valor: <strong>'+eur(totalAmt)+'</strong> · Amort. anual: <strong>'+eur(totalAnn)+'</strong>';
+}
+function renderCosts(){
+  var regime=state.settings.regime||'isento';
+  var fy=val('filter-cost-year'),fa=val('filter-cost-apiary');
+  var list=live(state.costs).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+  if(fy) list=list.filter(function(x){return yearOf(x.date)===parseInt(fy,10);});
+  if(fa==='__none__') list=list.filter(function(x){return !x.apiaryId;});
+  else if(fa) list=list.filter(function(x){return x.apiaryId===fa;});
+  var rows=list.map(function(c){
+    var base=baseCost(c.amount,c.vatRate,regime); var api=c.apiaryId?state.apiaries.find(function(a){return a.id===c.apiaryId;}):null; var alloc=getRecordAlloc(c);
+    return '<tr><td>'+fmtDate(c.date)+'</td><td>'+esc(c.description)+'</td><td>'+esc(api?api.name:'Geral')+'</td><td>'+esc(allocLabel(alloc))+'</td><td class="num">'+eur(c.amount)+'</td><td class="num">'+eur(base)+'</td><td class="actions no-print"><button class="btn icon" onclick="editCost(\''+c.id+'\')">✏️</button><button class="btn icon" onclick="delCost(\''+c.id+'\')">🗑️</button></td></tr>';
+  }).join('');
+  document.getElementById('tbody-costs').innerHTML=rows||'<tr><td colspan="7" class="empty">Sem custos.</td></tr>';
+  var totalBase=list.reduce(function(a,c){return a+baseCost(c.amount,c.vatRate,regime);},0);
+  document.getElementById('cost-total').innerHTML='<strong>'+list.length+' custo(s)</strong> — Base total: <strong>'+eur(totalBase)+'</strong>';
+}
+function renderLabor(){
+  var fy=val('filter-lab-year'),fa=val('filter-lab-apiary');
+  var list=live(state.labor).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+  if(fy) list=list.filter(function(x){return yearOf(x.date)===parseInt(fy,10);});
+  if(fa==='__none__') list=list.filter(function(x){return !x.apiaryId;});
+  else if(fa) list=list.filter(function(x){return x.apiaryId===fa;});
+  var rows=list.map(function(l){
+    var cost=parseNum(l.hours)*parseNum(l.rate); var api=l.apiaryId?state.apiaries.find(function(a){return a.id===l.apiaryId;}):null; var alloc=getRecordAlloc(l);
+    return '<tr><td>'+fmtDate(l.date)+'</td><td>'+esc(l.description)+'</td><td>'+esc(l.worker||'—')+'</td><td>'+esc(api?api.name:'Geral')+'</td><td>'+esc(allocLabel(alloc))+'</td><td class="num">'+n2(l.hours)+'</td><td class="num">'+eur(cost)+'</td><td class="actions no-print"><button class="btn icon" onclick="editLabor(\''+l.id+'\')">✏️</button><button class="btn icon" onclick="delLabor(\''+l.id+'\')">🗑️</button></td></tr>';
+  }).join('');
+  document.getElementById('tbody-labor').innerHTML=rows||'<tr><td colspan="8" class="empty">Sem registos.</td></tr>';
+  var totalH=list.reduce(function(a,l){return a+parseNum(l.hours);},0); var totalC=list.reduce(function(a,l){return a+parseNum(l.hours)*parseNum(l.rate);},0);
+  document.getElementById('lab-total').innerHTML='<strong>'+list.length+' registo(s)</strong> — Horas: <strong>'+n2(totalH)+' h</strong> · Custo: <strong>'+eur(totalC)+'</strong>';
+}
+function renderSales(){
+  var fy=val('filter-sale-year'),fa=val('filter-sale-apiary');
+  var list=live(state.sales).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+  if(fy) list=list.filter(function(x){return yearOf(x.date)===parseInt(fy,10);});
+  if(fa==='__none__') list=list.filter(function(x){return !x.apiaryId;});
+  else if(fa) list=list.filter(function(x){return x.apiaryId===fa;});
+  var rows=list.map(function(s){
+    var api=s.apiaryId?state.apiaries.find(function(a){return a.id===s.apiaryId;}):null;
+    var prod=s.product==='polinizacao'?'rainhas':s.product;
+    return '<tr><td>'+fmtDate(s.date)+'</td><td>'+esc(prodLabel(prod))+'</td><td>'+esc(api?api.name:'—')+'</td><td class="num">'+n2(s.qty)+' '+esc(s.unit||prodUnit(prod))+'</td><td class="actions no-print"><button class="btn icon" onclick="editSale(\''+s.id+'\')">✏️</button><button class="btn icon" onclick="delSale(\''+s.id+'\')">🗑️</button></td></tr>';
+  }).join('');
+  document.getElementById('tbody-sales').innerHTML=rows||'<tr><td colspan="5" class="empty">Sem produção.</td></tr>';
+  var byProd={}; list.forEach(function(s){ var prod=s.product==='polinizacao'?'rainhas':s.product; byProd[prod]=(byProd[prod]||0)+parseNum(s.qty); });
+  var parts=PRODUCTS.filter(function(p){return (byProd[p.key]||0)>0;}).map(function(p){return esc(p.label)+': <strong>'+n2(byProd[p.key])+' '+p.unit+'</strong>';});
+  document.getElementById('sale-total').innerHTML='<strong>'+list.length+' registo(s)</strong>'+(parts.length?' — '+parts.join(' · '):'');
+}
+function renderDashboard(){
+  var container=document.getElementById('dash-content');
+  var currentYear=new Date().getFullYear(); var years=availableYears(); var yc=computeYearTotals(currentYear); var apiaries=live(state.apiaries);
+  var html='';
+  html+='<div class="kpis"><div class="kpi"><span class="label">Apiários</span><span class="value">'+apiaries.length+'</span></div><div class="kpi"><span class="label">Investimentos</span><span class="value">'+live(state.investments).length+'</span></div><div class="kpi"><span class="label">Custos</span><span class="value">'+live(state.costs).length+'</span></div><div class="kpi"><span class="label">Produções</span><span class="value">'+live(state.sales).length+'</span></div></div>';
+  if(apiaries.length===0) html+='<div class="notice">💡 Crie pelo menos um apiário.</div>';
+  if(yc.totalCosts>0||yc.totalQty>0){
+    var melQty=yc.qtyByProduct.mel||0; var melCost=yc.productCostPerUnit.mel;
+    html+='<div class="card"><h2>Resumo '+currentYear+'</h2><div class="kpis">'+
+      '<div class="kpi"><span class="label">Custo total</span><span class="value">'+eur(yc.totalCosts)+'</span></div>'+
+      '<div class="kpi"><span class="label">Amortizações</span><span class="value">'+eur(yc.amortization)+'</span></div>'+
+      '<div class="kpi warn"><span class="label">Varroa</span><span class="value">'+eur(yc.varroa)+'</span></div>'+
+      '<div class="kpi warn"><span class="label">Velutina</span><span class="value">'+eur(yc.velutina)+'</span></div>'+
+      '<div class="kpi"><span class="label">Mel</span><span class="value">'+n2(melQty)+' kg</span></div>'+
+      '<div class="kpi green"><span class="label">Custo/kg mel</span><span class="value">'+(melCost!=null?eur(melCost):'—')+'</span></div>'+
+    '</div></div>';
+  }
+  if(apiaries.length>0){
+    var breakdown=computeApiaryBreakdown(currentYear);
+    if(breakdown.totalHives>0||breakdown.apiaries.some(function(a){return a.totalCost>0;})){
+      html+='<div class="card"><h2>Comparação de apiários — '+currentYear+'</h2><div class="table-wrap"><table><thead><tr><th>Apiário</th><th class="num">Colmeias</th><th class="num">Custo total</th><th class="num">Custo/colmeia</th><th class="num">Kg mel/colmeia</th><th class="num">Custo/kg mel</th><th class="num">Varroa/colmeia</th><th class="num">Velutina/colmeia</th><th>Maneio</th></tr></thead><tbody>';
+      breakdown.apiaries.forEach(function(a){
+        html+='<tr><td><strong>'+esc(a.name)+'</strong></td><td class="num">'+(a.hives>0?n0(a.hives):'—')+'</td><td class="num">'+eur(a.totalCost)+'</td><td class="num">'+(a.costPerHive!=null?eur(a.costPerHive):'—')+'</td><td class="num">'+(a.honeyPerHive!=null?n2(a.honeyPerHive):'—')+'</td><td class="num">'+(a.costPerKgMel!=null?eur(a.costPerKgMel):'—')+'</td><td class="num">'+(a.varroaPerHive!=null?eur(a.varroaPerHive):'—')+'</td><td class="num">'+(a.velutinaPerHive!=null?eur(a.velutinaPerHive):'—')+'</td><td style="font-size:11.5px;color:var(--muted)">'+esc(a.mgmtNotes||'—')+'</td></tr>';
+      });
+      html+='</tbody></table></div></div>';
+    }
+  }
+  container.innerHTML=html||'<div class="notice">Sem dados.</div>';
+}
+function renderReports(){
+  var container=document.getElementById('reports-content');
+  var years=availableYears(); var selectedYear=parseInt(val('report-year')||years[0],10);
+  var yc=computeYearTotals(selectedYear); var breakdown=computeApiaryBreakdown(selectedYear);
+  var html='';
+  html+='<div class="card"><div class="filter-bar no-print"><label><strong>Ano:</strong> <select id="report-year">'+years.map(function(y){return '<option value="'+y+'"'+(y===selectedYear?' selected':'')+'>'+y+'</option>';}).join('')+'</select></label><button class="btn small" id="report-xlsx">⬇️ XLSX</button></div>'+
+    '<div class="kpis"><div class="kpi"><span class="label">Custo total</span><span class="value">'+eur(yc.totalCosts)+'</span></div><div class="kpi"><span class="label">Amortizações</span><span class="value">'+eur(yc.amortization)+'</span></div><div class="kpi warn"><span class="label">Varroa</span><span class="value">'+eur(yc.varroa)+'</span></div><div class="kpi warn"><span class="label">Velutina</span><span class="value">'+eur(yc.velutina)+'</span></div><div class="kpi"><span class="label">Produção total</span><span class="value">'+n2(yc.totalQty)+'</span></div><div class="kpi green"><span class="label">Custo/kg mel</span><span class="value">'+(yc.productCostPerUnit.mel!=null?eur(yc.productCostPerUnit.mel):'—')+'</span></div></div></div>';
+  html+='<div class="card"><h2>Custo de cada produto — '+selectedYear+'</h2><div class="table-wrap"><table><thead><tr><th>Produto</th><th class="num">Quantidade</th><th class="num">Custo direto</th><th class="num">Indiretos</th><th class="num">Custo total</th><th class="num">Custo/unidade</th></tr></thead><tbody>';
+  var anyProduct=false;
+  PRODUCTS.forEach(function(p){
+    var qty=yc.qtyByProduct[p.key]||0; var direct=yc.productDirectCost[p.key]||0; var shared=yc.productSharedCost[p.key]||0; var total=yc.productTotalCost[p.key]||0; var perUnit=yc.productCostPerUnit[p.key];
+    if(qty===0&&direct===0&&shared===0) return; anyProduct=true;
+    html+='<tr><td><strong>'+p.label+'</strong></td><td class="num">'+(qty>0?n2(qty)+' '+p.unit:'—')+'</td><td class="num">'+eur(direct)+'</td><td class="num">'+eur(shared)+'</td><td class="num">'+eur(total)+'</td><td class="num"><strong>'+(perUnit!=null?eur(perUnit)+' / '+p.unit:'—')+'</strong></td></tr>';
+  });
+  if(!anyProduct) html+='<tr><td colspan="6" class="empty">Sem produtos.</td></tr>';
+  else html+='</tbody><tfoot><tr><td><strong>TOTAL</strong></td><td class="num"><strong>'+n2(yc.totalQty)+'</strong></td><td class="num"><strong>'+eur(yc.totalDirect)+'</strong></td><td class="num"><strong>'+eur(yc.sharedCosts)+'</strong></td><td class="num"><strong>'+eur(yc.totalCosts)+'</strong></td><td></td></tr></tfoot>';
+  html+='</table></div></div>';
+  if(breakdown.apiaries.length>0){
+    html+='<div class="card"><h2>Comparação de apiários — '+selectedYear+'</h2><div class="table-wrap"><table><thead><tr><th>Apiário</th><th class="num">Colmeias</th><th class="num">Custo total</th><th class="num">Custo/colmeia</th><th class="num">Kg mel/colmeia</th><th class="num">Custo/kg mel</th><th>Maneio</th></tr></thead><tbody>';
+    breakdown.apiaries.forEach(function(a){
+      html+='<tr><td><strong>'+esc(a.name)+'</strong></td><td class="num">'+(a.hives>0?n0(a.hives):'—')+'</td><td class="num">'+eur(a.totalCost)+'</td><td class="num">'+(a.costPerHive!=null?eur(a.costPerHive):'—')+'</td><td class="num">'+(a.honeyPerHive!=null?n2(a.honeyPerHive):'—')+'</td><td class="num">'+(a.costPerKgMel!=null?eur(a.costPerKgMel):'—')+'</td><td style="font-size:11px;color:var(--muted)">'+esc(a.mgmtNotes||'—')+'</td></tr>';
+    });
+    html+='</tbody><tfoot><tr><td><strong>TOTAL</strong></td><td class="num"><strong>'+n0(breakdown.totalHives)+'</strong></td><td class="num"><strong>'+eur(yc.totalCosts)+'</strong></td><td colspan="4"></td></tr></tfoot></table></div></div>';
+  }
+  html+='<div class="card"><h2>Distribuição dos custos</h2>';
+  var total=yc.totalCosts||1;
+  var allocs=Object.keys(yc.totalByAlloc).filter(function(k){return yc.totalByAlloc[k]>0;}).map(function(k){return {key:k,value:yc.totalByAlloc[k]};}).sort(function(a,b){return b.value-a.value;});
+  if(allocs.length===0) html+='<p class="hint">Sem custos.</p>';
+  else allocs.forEach(function(a){ var pct=(a.value/total)*100; var fillCls=a.key==='varroa'?'varroa':(a.key==='velutina'?'velutina':(a.key==='geral'?'geral':'')); html+='<div class="alloc-bar"><span class="lbl">'+esc(allocLabel(a.key))+'</span><div class="track"><div class="fill '+fillCls+'" style="width:'+pct.toFixed(1)+'%"></div></div><span class="val">'+eur(a.value)+'<em>'+pct.toFixed(1)+'%</em></span></div>'; });
+  html+='</div>';
+  container.innerHTML=html;
+  document.getElementById('report-year').addEventListener('change',renderReports);
+  document.getElementById('report-xlsx').addEventListener('click',exportReportXLSX);
+}
+function renderAll(){ populateAllocDropdowns(); renderApiaries(); renderInvestments(); renderCosts(); renderLabor(); renderSales(); renderDashboard(); if(document.getElementById('panel-reports').classList.contains('active')) renderReports(); updateSyncStatus(); updateDriveStatus(); updateUndoInfo(); }
+
+/* ===== CRUD HANDLERS ===== */
+var editingApiaryId=null,editingInvId=null,editingCostId=null,editingLabId=null,editingSaleId=null;
+window.editApiary=function(id){ var a=state.apiaries.find(function(x){return x.id===id;}); if(!a) return; editingApiaryId=id; document.getElementById('api-name').value=a.name||''; document.getElementById('api-location').value=a.location||''; document.getElementById('api-notes').value=a.notes||''; document.getElementById('api-submit').textContent='Atualizar'; document.getElementById('api-cancel').hidden=false; window.scrollTo({top:0,behavior:'smooth'}); };
+window.delApiary=async function(id){ if(!confirm('Eliminar este apiário?')) return; await softDelete('apiaries',id); renderAll(); };
+window.updateHiveCount=async function(id,value){ var hc=state.hiveCounts.find(function(x){return x.id===id;}); if(!hc) return; hc.count=parseNum(value); hc.updatedAt=nowISO(); await dbPut('hiveCounts',hc); await enqueueSync('hiveCounts','put',hc); scheduleDriveUpload(); renderDashboard(); };
+window.updateHiveNotes=async function(id,value){ var hc=state.hiveCounts.find(function(x){return x.id===id;}); if(!hc) return; hc.notes=value; hc.updatedAt=nowISO(); await dbPut('hiveCounts',hc); await enqueueSync('hiveCounts','put',hc); scheduleDriveUpload(); };
+window.delHiveCount=async function(id){ if(!confirm('Eliminar?')) return; await softDelete('hiveCounts',id); renderApiaries(); renderDashboard(); };
+window.editInvestment=function(id){ var inv=state.investments.find(function(x){return x.id===id;}); if(!inv) return; editingInvId=id; document.getElementById('inv-date').value=inv.date||''; document.getElementById('inv-desc').value=inv.description||''; document.getElementById('inv-cat').value=inv.category||'Equipamento apícola'; document.getElementById('inv-amount').value=inv.amount||''; document.getElementById('inv-vat').value=inv.vatRate!=null?inv.vatRate:'23'; document.getElementById('inv-life').value=inv.usefulLife||''; document.getElementById('inv-resid').value=inv.residual||'0'; document.getElementById('inv-apiary').value=inv.apiaryId||''; document.getElementById('inv-alloc').value=getRecordAlloc(inv); document.getElementById('inv-supplier').value=inv.supplier||''; document.getElementById('inv-notes').value=inv.notes||''; document.getElementById('inv-submit').textContent='Atualizar'; document.getElementById('inv-cancel').hidden=false; window.scrollTo({top:0,behavior:'smooth'}); };
+window.delInvestment=async function(id){ if(!confirm('Eliminar?')) return; await softDelete('investments',id); renderInvestments(); renderDashboard(); };
+window.editCost=function(id){ var c=state.costs.find(function(x){return x.id===id;}); if(!c) return; editingCostId=id; document.getElementById('cost-date').value=c.date||''; document.getElementById('cost-desc').value=c.description||''; document.getElementById('cost-cat').value=c.category||'Alimentação'; document.getElementById('cost-apiary').value=c.apiaryId||''; document.getElementById('cost-amount').value=c.amount||''; document.getElementById('cost-vat').value=c.vatRate!=null?c.vatRate:'23'; document.getElementById('cost-alloc').value=getRecordAlloc(c); document.getElementById('cost-supplier').value=c.supplier||''; document.getElementById('cost-notes').value=c.notes||''; document.getElementById('cost-submit').textContent='Atualizar'; document.getElementById('cost-cancel').hidden=false; window.scrollTo({top:0,behavior:'smooth'}); };
+window.delCost=async function(id){ if(!confirm('Eliminar?')) return; await softDelete('costs',id); renderCosts(); renderDashboard(); };
+window.editLabor=function(id){ var l=state.labor.find(function(x){return x.id===id;}); if(!l) return; editingLabId=id; document.getElementById('lab-date').value=l.date||''; document.getElementById('lab-desc').value=l.description||''; document.getElementById('lab-worker').value=l.worker||''; document.getElementById('lab-apiary').value=l.apiaryId||''; document.getElementById('lab-hours').value=l.hours||''; document.getElementById('lab-rate').value=l.rate||''; document.getElementById('lab-alloc').value=getRecordAlloc(l); document.getElementById('lab-notes').value=l.notes||''; document.getElementById('lab-submit').textContent='Atualizar'; document.getElementById('lab-cancel').hidden=false; window.scrollTo({top:0,behavior:'smooth'}); };
+window.delLabor=async function(id){ if(!confirm('Eliminar?')) return; await softDelete('labor',id); renderLabor(); renderDashboard(); };
+window.editSale=function(id){ var s=state.sales.find(function(x){return x.id===id;}); if(!s) return; editingSaleId=id; var prod=s.product==='polinizacao'?'rainhas':s.product; document.getElementById('sale-date').value=s.date||''; document.getElementById('sale-product').value=prod||'mel'; document.getElementById('sale-apiary').value=s.apiaryId||''; document.getElementById('sale-qty').value=s.qty||''; document.getElementById('sale-unit').value=s.unit||prodUnit(prod)||'kg'; document.getElementById('sale-notes').value=s.notes||''; document.getElementById('sale-submit').textContent='Atualizar'; document.getElementById('sale-cancel').hidden=false; window.scrollTo({top:0,behavior:'smooth'}); };
+window.delSale=async function(id){ if(!confirm('Eliminar?')) return; await softDelete('sales',id); renderSales(); renderDashboard(); };
+
+document.getElementById('form-apiary').addEventListener('submit',async function(e){ e.preventDefault(); var obj={name:val('api-name').trim(),location:val('api-location').trim(),notes:val('api-notes').trim()}; if(!obj.name){alert('Nome obrigatório.');return;} if(editingApiaryId){ var ex=state.apiaries.find(function(x){return x.id===editingApiaryId;}); Object.assign(ex,obj); await saveRecord('apiaries',ex,false); } else await saveRecord('apiaries',obj,true); editingApiaryId=null; document.getElementById('form-apiary').reset(); document.getElementById('api-submit').textContent='Adicionar apiário'; document.getElementById('api-cancel').hidden=true; renderAll(); });
+document.getElementById('api-cancel').addEventListener('click',function(){ editingApiaryId=null; document.getElementById('form-apiary').reset(); document.getElementById('api-submit').textContent='Adicionar apiário'; document.getElementById('api-cancel').hidden=true; });
+document.getElementById('form-hives').addEventListener('submit',async function(e){ e.preventDefault(); var apiId=val('hive-apiary'); if(!apiId){alert('Crie primeiro um apiário.');return;} var year=parseInt(val('hive-year'),10); var count=num('hive-count'); if(!year||count<0){alert('Ano e nº obrigatórios.');return;} var ex=live(state.hiveCounts).find(function(h){return h.apiaryId===apiId&&parseInt(h.year,10)===year;}); if(ex){ ex.count=count; ex.notes=val('hive-notes').trim(); await saveRecord('hiveCounts',ex,false); } else await saveRecord('hiveCounts',{apiaryId:apiId,year:year,count:count,notes:val('hive-notes').trim()},true); document.getElementById('form-hives').reset(); renderAll(); });
+document.getElementById('form-investment').addEventListener('submit',async function(e){ e.preventDefault(); var obj={date:val('inv-date'),description:val('inv-desc').trim(),category:val('inv-cat'),amount:num('inv-amount'),vatRate:num('inv-vat'),usefulLife:num('inv-life'),residual:num('inv-resid'),apiaryId:val('inv-apiary')||null,alloc:val('inv-alloc')||'geral',supplier:val('inv-supplier').trim(),notes:val('inv-notes').trim()}; if(!obj.date||!obj.description||obj.amount<=0||obj.usefulLife<=0){alert('Preencha data, descrição, valor e vida útil.');return;} if(editingInvId){ var ex=state.investments.find(function(x){return x.id===editingInvId;}); Object.assign(ex,obj); await saveRecord('investments',ex,false); } else await saveRecord('investments',obj,true); editingInvId=null; document.getElementById('form-investment').reset(); document.getElementById('inv-date').value=today(); document.getElementById('inv-vat').value='23'; document.getElementById('inv-resid').value='0'; document.getElementById('inv-alloc').value='geral'; document.getElementById('inv-submit').textContent='Adicionar investimento'; document.getElementById('inv-cancel').hidden=true; renderAll(); });
+document.getElementById('inv-cancel').addEventListener('click',function(){ editingInvId=null; document.getElementById('form-investment').reset(); document.getElementById('inv-date').value=today(); document.getElementById('inv-vat').value='23'; document.getElementById('inv-resid').value='0'; document.getElementById('inv-alloc').value='geral'; document.getElementById('inv-submit').textContent='Adicionar investimento'; document.getElementById('inv-cancel').hidden=true; });
+document.getElementById('form-cost').addEventListener('submit',async function(e){ e.preventDefault(); var obj={date:val('cost-date'),description:val('cost-desc').trim(),category:val('cost-cat'),apiaryId:val('cost-apiary')||null,amount:num('cost-amount'),vatRate:num('cost-vat'),alloc:val('cost-alloc')||'geral',supplier:val('cost-supplier').trim(),notes:val('cost-notes').trim()}; if(!obj.date||!obj.description||obj.amount<=0){alert('Preencha data, descrição e valor.');return;} if(editingCostId){ var ex=state.costs.find(function(x){return x.id===editingCostId;}); Object.assign(ex,obj); await saveRecord('costs',ex,false); } else await saveRecord('costs',obj,true); editingCostId=null; document.getElementById('form-cost').reset(); document.getElementById('cost-date').value=today(); document.getElementById('cost-vat').value='23'; document.getElementById('cost-alloc').value='geral'; document.getElementById('cost-submit').textContent='Adicionar custo'; document.getElementById('cost-cancel').hidden=true; renderAll(); });
+document.getElementById('cost-cancel').addEventListener('click',function(){ editingCostId=null; document.getElementById('form-cost').reset(); document.getElementById('cost-date').value=today(); document.getElementById('cost-vat').value='23'; document.getElementById('cost-alloc').value='geral'; document.getElementById('cost-submit').textContent='Adicionar custo'; document.getElementById('cost-cancel').hidden=true; });
+document.getElementById('form-labor').addEventListener('submit',async function(e){ e.preventDefault(); var obj={date:val('lab-date'),description:val('lab-desc').trim(),worker:val('lab-worker').trim(),apiaryId:val('lab-apiary')||null,hours:num('lab-hours'),rate:num('lab-rate'),alloc:val('lab-alloc')||'geral',notes:val('lab-notes').trim()}; if(!obj.date||!obj.description||obj.hours<=0||obj.rate<=0){alert('Preencha data, descrição, horas e valor/hora.');return;} if(editingLabId){ var ex=state.labor.find(function(x){return x.id===editingLabId;}); Object.assign(ex,obj); await saveRecord('labor',ex,false); } else await saveRecord('labor',obj,true); editingLabId=null; document.getElementById('form-labor').reset(); document.getElementById('lab-date').value=today(); document.getElementById('lab-alloc').value='geral'; document.getElementById('lab-submit').textContent='Adicionar'; document.getElementById('lab-cancel').hidden=true; renderAll(); });
+document.getElementById('lab-cancel').addEventListener('click',function(){ editingLabId=null; document.getElementById('form-labor').reset(); document.getElementById('lab-date').value=today(); document.getElementById('lab-alloc').value='geral'; document.getElementById('lab-submit').textContent='Adicionar'; document.getElementById('lab-cancel').hidden=true; });
+document.getElementById('form-sale').addEventListener('submit',async function(e){ e.preventDefault(); var apiId=val('sale-apiary'); if(!apiId){alert('Selecione um apiário.');return;} var obj={date:val('sale-date'),product:val('sale-product'),apiaryId:apiId,qty:num('sale-qty'),unit:val('sale-unit')||prodUnit(val('sale-product')),notes:val('sale-notes').trim()}; if(!obj.date||obj.qty<=0){alert('Preencha data e quantidade.');return;} if(editingSaleId){ var ex=state.sales.find(function(x){return x.id===editingSaleId;}); Object.assign(ex,obj); await saveRecord('sales',ex,false); } else await saveRecord('sales',obj,true); editingSaleId=null; document.getElementById('form-sale').reset(); document.getElementById('sale-date').value=today(); document.getElementById('sale-product').value='mel'; document.getElementById('sale-unit').value='kg'; document.getElementById('sale-submit').textContent='Adicionar produção'; document.getElementById('sale-cancel').hidden=true; renderAll(); });
+document.getElementById('sale-cancel').addEventListener('click',function(){ editingSaleId=null; document.getElementById('form-sale').reset(); document.getElementById('sale-date').value=today(); document.getElementById('sale-product').value='mel'; document.getElementById('sale-unit').value='kg'; document.getElementById('sale-submit').textContent='Adicionar produção'; document.getElementById('sale-cancel').hidden=true; });
+document.getElementById('sale-product').addEventListener('change',function(){ var p=PRODUCTS.find(function(x){return x.key===this.value;}.bind(this)); if(p&&p.unit) document.getElementById('sale-unit').value=p.unit; });
+
+/* ===== DEFINIÇÕES ===== */
+function renderSettings(){
+  document.getElementById('set-name').value=state.settings.name||'';
+  document.getElementById('set-regime').value=state.settings.regime||'isento';
+  document.getElementById('set-hourly').value=state.settings.hourlyRate||'';
+  document.getElementById('set-start').value=state.settings.startYear||2018;
+  document.getElementById('set-sync-url').value=state.settings.syncUrl||'';
+  document.getElementById('set-sync-enabled').checked=!!state.settings.syncEnabled;
+  document.getElementById('set-sync-auto').checked=!!state.settings.syncAuto;
+  document.getElementById('set-drive-client').value=state.settings.driveClientId||state.auth.clientId||'';
+  document.getElementById('app-title').textContent=state.settings.name||'Caderno de Custos de Produção';
+}
+document.getElementById('set-save').addEventListener('click',async function(){ state.settings.name=val('set-name').trim(); state.settings.regime=val('set-regime'); state.settings.hourlyRate=num('set-hourly'); state.settings.startYear=parseInt(val('set-start'),10)||2018; await dbPut('settings',state.settings); document.getElementById('app-title').textContent=state.settings.name||'Caderno de Custos de Produção'; renderAll(); alert('Definições guardadas.'); });
+
+/* ===== DRIVE UI ===== */
+document.getElementById('drive-connect').addEventListener('click',async function(){
+  var cid=val('set-drive-client').trim();
+  if(!cid){ alert('Cole o Client ID.'); return; }
+  state.auth.clientId = cid;
+  state.settings.driveClientId = cid;
+  await dbPut('settings',state.settings);
+  lsSet('apicola_drive_client', cid);
+  if(!initAuth()) return;
+  try {
+    setDriveInfo('🔄 A ligar…','blue');
+    await ensureToken();
+    state.auth.folderId = await driveEnsureFolder('Apícola');
+    lsSet('apicola_drive_folder_id', state.auth.folderId);
+    var fid = await driveFindFile('apicola-data.json', state.auth.folderId);
+    if(fid){
+      state.auth.fileId = fid;
+      lsSet('apicola_drive_file_id', fid);
+      setDriveInfo('⬇️ A descarregar do Drive…','blue');
+      var count = await driveDownloadAndMerge();
+      setDriveInfo('✅ Ligado. '+count+' registos carregados do Drive.','green');
+    } else {
+      setDriveInfo('📤 A criar ficheiro no Drive…','blue');
+      await driveUpload(collectAllData());
+      setDriveInfo('✅ Ligado. Ficheiro criado em My Drive/Apícola/apicola-data.json.','green');
+    }
+    updateDriveStatus();
+  } catch(e){ console.error(e); setDriveInfo('❌ '+e.message,'err'); }
+});
+document.getElementById('drive-sync').addEventListener('click',async function(){
+  if(!state.auth.token){ alert('Ligue primeiro.'); return; }
+  try { setDriveInfo('📤 A enviar…','blue'); await driveUpload(collectAllData()); setDriveInfo('✅ Enviado para o Drive.','green'); updateDriveStatus(); }
+  catch(e){ setDriveInfo('❌ '+e.message,'err'); }
+});
+document.getElementById('drive-download').addEventListener('click',async function(){
+  if(!state.auth.fileId){ alert('Ligue primeiro.'); return; }
+  try { setDriveInfo('⬇️ A descarregar…','blue'); var count=await driveDownloadAndMerge(); setDriveInfo('✅ '+count+' registos carregados.','green'); }
+  catch(e){ setDriveInfo('❌ '+e.message,'err'); }
+});
+document.getElementById('drive-disconnect').addEventListener('click',function(){
+  if(!confirm('Desligar do Google Drive? O ficheiro mantém-se no Drive.')) return;
+  state.auth.token=null; state.auth.expiresAt=0; state.auth.folderId=null; state.auth.fileId=null;
+  lsDel('apicola_drive_folder_id'); lsDel('apicola_drive_file_id');
+  updateDriveStatus(); setDriveInfo('🔓 Desligado.','blue');
+});
+
+/* ===== SHEETS UI ===== */
+document.getElementById('sync-save').addEventListener('click',async function(){ state.settings.syncUrl=val('set-sync-url').trim(); state.settings.syncEnabled=document.getElementById('set-sync-enabled').checked; state.settings.syncAuto=document.getElementById('set-sync-auto').checked; await dbPut('settings',state.settings); updateSyncStatus(); setSyncInfo('Guardado.','green'); });
+document.getElementById('sync-now').addEventListener('click',async function(){ if(!state.settings.syncEnabled){alert('Ative primeiro.');return;} if(!state.settings.syncUrl){alert('Configure URL.');return;} setSyncInfo('🔄 A sincronizar…','blue'); await processSync(); });
+document.getElementById('sync-test').addEventListener('click',async function(){ var url=val('set-sync-url').trim(); if(!url){alert('Cole o URL.');return;} setSyncInfo('🔌 A testar…','blue'); try{ var resp=await fetch(url,{method:'GET',mode:'cors'}); var json=await resp.json(); if(json.ok) setSyncInfo('✅ Ligação OK.','green'); else setSyncInfo('⚠️ '+JSON.stringify(json),'err'); }catch(e){ setSyncInfo('❌ '+e.message,'err'); } });
+
+/* ===== EXPORT/IMPORT ===== */
+function downloadBlob(filename,blob){ var url=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=url; a.download=filename; a.click(); setTimeout(function(){URL.revokeObjectURL(url);},1000); }
+function exportXLSX(filename,sheets){ if(typeof XLSX==='undefined'){alert('SheetJS não carregou.');return;} var wb=XLSX.utils.book_new(); Object.keys(sheets).forEach(function(name){ var ws=XLSX.utils.aoa_to_sheet(sheets[name]); XLSX.utils.book_append_sheet(wb,ws,name.substring(0,31)); }); XLSX.writeFile(wb,filename); }
+
+document.getElementById('data-export').addEventListener('click',function(){ var payload={version:'4.0',exportedAt:nowISO(),settings:state.settings,apiaries:state.apiaries,hiveCounts:state.hiveCounts,investments:state.investments,costs:state.costs,labor:state.labor,sales:state.sales}; downloadBlob('apicola_backup_'+today()+'.json',new Blob([JSON.stringify(payload,null,2)],{type:'application/json'})); document.getElementById('data-status').innerHTML='<div class="notice green">✅ Exportado.</div>'; });
+document.getElementById('data-import-btn').addEventListener('click',function(){ document.getElementById('data-import-file').click(); });
+document.getElementById('data-import-file').addEventListener('change',async function(e){ var file=e.target.files[0]; if(!file) return; try{ var text=await file.text(); var data=JSON.parse(text); if(!confirm('Substituir TODOS os dados?')) return; for(var s of ['apiaries','hiveCounts','investments','costs','labor','sales']) await dbClear(s); if(data.settings) await dbPut('settings',Object.assign({id:'app'},data.settings)); function norm(r){ var c=JSON.parse(JSON.stringify(r)); if(!c.id) c.id=uuid(); if(!c.createdAt) c.createdAt=c.date?c.date+'T00:00:00.000Z':nowISO(); if(!c.updatedAt) c.updatedAt=c.createdAt; if(c.deleted===undefined) c.deleted=false; if(!c.alloc&&c.allocations&&c.allocations.length>0){ var largest=c.allocations[0]; for(var i=1;i<c.allocations.length;i++){ if((c.allocations[i].percent||0)>(largest.percent||0)) largest=c.allocations[i]; } c.alloc=largest.alloc||'geral'; } if(typeof c.alloc==='string'&&c.alloc.indexOf(':')>=0){ var parts=c.alloc.split(','); var best=null,bestPct=0; parts.forEach(function(p){ var kv=p.split(':'); if(kv.length===2){ var k=kv[0].trim(); var pct=parseNum(kv[1]); if(pct>bestPct){best=k;bestPct=pct;} } }); if(best) c.alloc=best; } if(c.alloc==='polinizacao') c.alloc='rainhas'; if(!c.alloc) c.alloc='geral'; delete c.allocations; if(c.product==='polinizacao') c.product='rainhas'; return c; } for(var a of (data.apiaries||[])) await dbPut('apiaries',norm(a)); for(var hc of (data.hiveCounts||[])) await dbPut('hiveCounts',norm(hc)); for(var inv of (data.investments||[])) await dbPut('investments',norm(inv)); for(var c of (data.costs||[])) await dbPut('costs',norm(c)); for(var l of (data.labor||[])) await dbPut('labor',norm(l)); for(var sale of (data.sales||[])) await dbPut('sales',norm(sale)); await loadAll(); renderAll(); document.getElementById('data-status').innerHTML='<div class="notice green">✅ Importado.</div>'; }catch(err){ document.getElementById('data-status').innerHTML='<div class="notice" style="background:#fbecea;border-color:#f0c4bd;color:#c0392b">❌ '+esc(err.message)+'</div>'; } });
+document.getElementById('data-clear').addEventListener('click',async function(){ if(!confirm('Apagar TUDO?')) return; if(!confirm('Confirme.')) return; for(var s of ['apiaries','hiveCounts','investments','costs','labor','sales','syncQueue','history']) await dbClear(s); state.apiaries=[]; state.hiveCounts=[]; state.investments=[]; state.costs=[]; state.labor=[]; state.sales=[]; state.syncQueue=[]; historyStack=[]; renderAll(); document.getElementById('data-status').innerHTML='<div class="notice green">✅ Apagado.</div>'; });
+document.getElementById('data-xlsx').addEventListener('click',function(){ var sheets={}; sheets['Apiários']=[['id','name','location','notes']].concat(live(state.apiaries).map(function(a){return [a.id,a.name,a.location||'',a.notes||''];})); sheets['Colmeias']=[['id','apiary','year','count','notes']].concat(live(state.hiveCounts).map(function(h){ var api=state.apiaries.find(function(a){return a.id===h.apiaryId;}); return [h.id,api?api.name:'',h.year,h.count,h.notes||'']; })); sheets['Investimentos']=[['id','data','descrição','categoria','apiário','imputação','valor','IVA%','vida_útil','residual','amort_anual']].concat(live(state.investments).map(function(i){ var api=i.apiaryId?state.apiaries.find(function(a){return a.id===i.apiaryId;}):null; var base=baseCost(i.amount,i.vatRate,state.settings.regime); var life=parseNum(i.usefulLife); var ann=life>0?(base-parseNum(i.residual))/life:0; var alloc=getRecordAlloc(i); return [i.id,i.date,i.description,i.category,api?api.name:'Geral',allocLabel(alloc),i.amount,i.vatRate,i.usefulLife,i.residual,ann]; })); sheets['Custos']=[['id','data','descrição','categoria','apiário','imputação','valor','IVA%','base']].concat(live(state.costs).map(function(c){ var api=c.apiaryId?state.apiaries.find(function(a){return a.id===c.apiaryId;}):null; var base=baseCost(c.amount,c.vatRate,state.settings.regime); var alloc=getRecordAlloc(c); return [c.id,c.date,c.description,c.category,api?api.name:'Geral',allocLabel(alloc),c.amount,c.vatRate,base]; })); sheets['MãoObra']=[['id','data','descrição','trabalhador','apiário','imputação','horas','valor_h','custo']].concat(live(state.labor).map(function(l){ var api=l.apiaryId?state.apiaries.find(function(a){return a.id===l.apiaryId;}):null; var alloc=getRecordAlloc(l); return [l.id,l.date,l.description,l.worker||'',api?api.name:'Geral',allocLabel(alloc),l.hours,l.rate,parseNum(l.hours)*parseNum(l.rate)]; })); sheets['Produção']=[['id','data','produto','apiário','quantidade','unidade']].concat(live(state.sales).map(function(s){ var api=s.apiaryId?state.apiaries.find(function(a){return a.id===s.apiaryId;}):null; var prod=s.product==='polinizacao'?'rainhas':s.product; return [s.id,s.date,prodLabel(prod),api?api.name:'',s.qty,s.unit||prodUnit(prod)]; })); exportXLSX('apicola_'+today()+'.xlsx',sheets); document.getElementById('data-status').innerHTML='<div class="notice green">✅ XLSX exportado.</div>'; });
+document.getElementById('data-example').addEventListener('click',async function(){ if(!confirm('Adicionar dados de exemplo?')) return; var api1={name:'Serra Norte',location:'Quinta da Eira',notes:'Zona de urze'}; var api2={name:'Vale Sul',location:'Herdade do Vale',notes:'Zona de rosmaninho'}; await saveRecord('apiaries',api1,true); await saveRecord('apiaries',api2,true); await saveRecord('hiveCounts',{apiaryId:api1.id,year:2024,count:25,notes:'Substituição de rainhas'},true); await saveRecord('hiveCounts',{apiaryId:api2.id,year:2024,count:18,notes:'Tratamento varroa'},true); await saveRecord('investments',{date:'2023-03-15',description:'Colmeias novas',category:'Colmeias / Enxames',amount:1600,vatRate:23,usefulLife:10,residual:0,apiaryId:api1.id,alloc:'geral',supplier:'',notes:''},true); await saveRecord('investments',{date:'2023-04-01',description:'Vaporizador',category:'Equipamento apícola',amount:180,vatRate:23,usefulLife:8,residual:0,apiaryId:null,alloc:'varroa',supplier:'',notes:''},true); await saveRecord('costs',{date:'2024-04-20',description:'Ácido oxálico',category:'Tratamentos sanitários',apiaryId:api1.id,amount:95,vatRate:23,alloc:'varroa',supplier:'',notes:''},true); await saveRecord('costs',{date:'2024-08-01',description:'Armadilhas velutina',category:'Outros',apiaryId:null,amount:150,vatRate:23,alloc:'velutina',supplier:'',notes:''},true); await saveRecord('labor',{date:'2024-05-10',description:'Colheita',worker:'Eu',apiaryId:api1.id,hours:20,rate:12,alloc:'mel',notes:''},true); await saveRecord('sales',{date:'2024-08-01',product:'mel',apiaryId:api1.id,qty:200,unit:'kg',notes:''},true); await saveRecord('sales',{date:'2024-08-15',product:'mel',apiaryId:api2.id,qty:150,unit:'kg',notes:''},true); renderAll(); document.getElementById('data-status').innerHTML='<div class="notice green">✅ Exemplo carregado.</div>'; });
+
+/* ===== XLSX POR TABELA ===== */
+document.getElementById('inv-xlsx').addEventListener('click',function(){ exportXLSX('investimentos.xlsx',{'Investimentos':[['Data','Descrição','Apiário','Imputação','Valor','Amort. anual']].concat(live(state.investments).map(function(i){ var api=i.apiaryId?state.apiaries.find(function(a){return a.id===i.apiaryId;}):null; var alloc=getRecordAlloc(i); var base=baseCost(i.amount,i.vatRate,state.settings.regime); var life=parseNum(i.usefulLife); var ann=life>0?(base-parseNum(i.residual))/life:0; return [fmtDate(i.date),i.description,api?api.name:'Geral',allocLabel(alloc),i.amount,ann]; }))}); });
+document.getElementById('cost-xlsx').addEventListener('click',function(){ exportXLSX('custos.xlsx',{'Custos':[['Data','Descrição','Apiário','Imputação','Valor','Base']].concat(live(state.costs).map(function(c){ var api=c.apiaryId?state.apiaries.find(function(a){return a.id===c.apiaryId;}):null; var alloc=getRecordAlloc(c); var base=baseCost(c.amount,c.vatRate,state.settings.regime); return [fmtDate(c.date),c.description,api?api.name:'Geral',allocLabel(alloc),c.amount,base]; }))}); });
+document.getElementById('lab-xlsx').addEventListener('click',function(){ exportXLSX('mao_obra.xlsx',{'Mão de Obra':[['Data','Descrição','Trabalhador','Apiário','Imputação','Horas','Custo']].concat(live(state.labor).map(function(l){ var api=l.apiaryId?state.apiaries.find(function(a){return a.id===l.apiaryId;}):null; var alloc=getRecordAlloc(l); return [fmtDate(l.date),l.description,l.worker||'',api?api.name:'Geral',allocLabel(alloc),l.hours,parseNum(l.hours)*parseNum(l.rate)]; }))}); });
+document.getElementById('sale-xlsx').addEventListener('click',function(){ exportXLSX('producao.xlsx',{'Produção':[['Data','Produto','Apiário','Quantidade','Unidade']].concat(live(state.sales).map(function(s){ var api=s.apiaryId?state.apiaries.find(function(a){return a.id===s.apiaryId;}):null; var prod=s.product==='polinizacao'?'rainhas':s.product; return [fmtDate(s.date),prodLabel(prod),api?api.name:'',s.qty,s.unit||prodUnit(prod)]; }))}); });
+function exportReportXLSX(){ var sel=document.getElementById('report-year'); var y=sel?parseInt(sel.value,10):new Date().getFullYear(); var yc=computeYearTotals(y); var bd=computeApiaryBreakdown(y); var sheets={}; sheets['Resumo']=[['Indicador','Valor'],['Ano',y],['Custo total',yc.totalCosts],['Amortizações',yc.amortization],['Varroa',yc.varroa],['Velutina',yc.velutina],['Produção total',yc.totalQty],['Custo/kg mel',yc.productCostPerUnit.mel||'']]; sheets['CustoPorProduto']=[['Produto','Quantidade','Unidade','Custo direto','Indiretos','Custo total','Custo/unidade']].concat(PRODUCTS.map(function(p){ var qty=yc.qtyByProduct[p.key]||0; var direct=yc.productDirectCost[p.key]||0; var shared=yc.productSharedCost[p.key]||0; var total=yc.productTotalCost[p.key]||0; var perUnit=yc.productCostPerUnit[p.key]; if(qty===0&&direct===0&&shared===0) return null; return [p.label,qty,p.unit,direct,shared,total,perUnit!=null?perUnit:'']; }).filter(Boolean)); exportXLSX('relatorio_'+y+'.xlsx',sheets); }
+
+/* ===== FILTROS / TABS ===== */
+function refreshYearFilters(){ var years=availableYears(); ['filter-inv-year','filter-cost-year','filter-lab-year','filter-sale-year'].forEach(function(id){ var sel=document.getElementById(id); if(!sel) return; var cur=sel.value; sel.innerHTML='<option value="">Todos</option>'+years.map(function(y){return '<option value="'+y+'">'+y+'</option>';}).join(''); sel.value=cur; }); }
+['filter-inv-year','filter-inv-apiary'].forEach(function(id){ var el=document.getElementById(id); if(el) el.addEventListener('change',function(){renderInvestments();}); });
+['filter-cost-year','filter-cost-apiary'].forEach(function(id){ var el=document.getElementById(id); if(el) el.addEventListener('change',function(){renderCosts();}); });
+['filter-lab-year','filter-lab-apiary'].forEach(function(id){ var el=document.getElementById(id); if(el) el.addEventListener('change',function(){renderLabor();}); });
+['filter-sale-year','filter-sale-apiary'].forEach(function(id){ var el=document.getElementById(id); if(el) el.addEventListener('change',function(){renderSales();}); });
+document.querySelectorAll('.tab').forEach(function(btn){ btn.addEventListener('click',function(){ var target=btn.dataset.tab; document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('active',b===btn);}); document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.toggle('active',p.id==='panel-'+target);}); if(target==='dashboard') renderDashboard(); if(target==='reports') renderReports(); if(target==='settings'){ renderSettings(); updateUndoInfo(); } }); });
+
+/* ===== TEMA ===== */
+var theme=localStorage.getItem('apicola_theme')||'light'; document.body.className=theme; document.getElementById('theme-toggle').textContent=theme==='dark'?'☀️':'🌙';
+document.getElementById('theme-toggle').addEventListener('click',function(){ theme=theme==='dark'?'light':'dark'; document.body.className=theme; localStorage.setItem('apicola_theme',theme); document.getElementById('theme-toggle').textContent=theme==='dark'?'☀️':'🌙'; });
+
+document.getElementById('undo-btn').addEventListener('click',undoLast);
+
+/* ===== INIT ===== */
+async function init(){
+  try {
+    await loadAll();
+    document.getElementById('inv-date').value=today();
+    document.getElementById('cost-date').value=today();
+    document.getElementById('lab-date').value=today();
+    document.getElementById('sale-date').value=today();
+    document.getElementById('hive-year').value=new Date().getFullYear();
+    renderSettings(); refreshYearFilters(); renderAll();
+    setInterval(function(){ if(state.settings.syncEnabled&&state.settings.syncAuto&&state.settings.syncUrl) processSync(); },60000);
+    window.addEventListener('online',function(){ if(state.settings.syncEnabled&&state.settings.syncUrl) processSync(); });
+  } catch(err){ console.error(err); document.getElementById('dash-content').innerHTML='<div class="notice" style="background:#fbecea;border-color:#f0c4bd;color:#c0392b">❌ '+esc(err.message)+'</div>'; }
+}
+
+document.addEventListener('DOMContentLoaded',function(){ try{ populateAllocDropdowns(); }catch(e){console.error(e);} init(); });
+
+})();
+</script>
+</body>
+</html>
